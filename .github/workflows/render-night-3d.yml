@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: QA assertions
@@ -24,16 +26,18 @@ jobs:
       - name: Render stills contact sheet
         if: inputs.mode == 'stills'
         run: |
-          node engine/render.mjs --stills=1.5,6,9,14.5,19,22.5,25.8,29,33,36.8,41,44.5,48.5,51.2 --n=16 --out=out/stills
+          node engine/render.mjs --stills=1.5,6,9,14.5,19,22.5,25.8,29,33,36.8,41,44.5,48.5,51.2 --n=4 --out=out/stills
           ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i 'out/stills/*.png' -vf 'scale=270:480,tile=4x4:margin=6:padding=6' -frames:v 1 out/contact_stills.jpg
       - name: Render final video
         if: inputs.mode == 'final'
-        run: node engine/render.mjs --video --fps=30 --n=16 --crf=16 --audio=public/audio/roman.mp3 --out=out/roman-telescope-night-3d.mp4
+        run: node engine/render.mjs --video --fps=30 --n=2 --crf=16 --audio=public/audio/roman.mp3 --out=out/roman-telescope-night-3d.mp4
       - name: Upload result
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: roman-night-3d-${{ inputs.mode }}
           path: |
             out/contact_stills.jpg
+            out/stills/*.png
             out/roman-telescope-night-3d.mp4
-          if-no-files-found: error
+          if-no-files-found: warn
