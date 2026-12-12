@@ -1,0 +1,33 @@
+name: render night 3d
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: stills or final
+        required: true
+        default: stills
+        type: choice
+        options: [stills, final]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: QA assertions
+        run: node tools/assert.mjs
+      - name: Render
+        run: node tools/render.mjs ${{ inputs.mode }}
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: roman-night-3d-${{ inputs.mode }}
+          path: |
+            out/contact_stills.jpg
+            out/roman-telescope-night-3d.mp4
+          if-no-files-found: error
