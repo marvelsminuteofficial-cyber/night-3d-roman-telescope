@@ -11,7 +11,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,8 +21,14 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: QA assertions
         run: node tools/assert.mjs
-      - name: Render
-        run: node tools/render.mjs ${{ inputs.mode }}
+      - name: Render stills contact sheet
+        if: inputs.mode == 'stills'
+        run: |
+          node engine/render.mjs --stills=1.5,6,9,14.5,19,22.5,25.8,29,33,36.8,41,44.5,48.5,51.2 --n=16 --out=out/stills
+          ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i 'out/stills/*.png' -vf 'scale=270:480,tile=4x4:margin=6:padding=6' -frames:v 1 out/contact_stills.jpg
+      - name: Render final video
+        if: inputs.mode == 'final'
+        run: node engine/render.mjs --video --fps=30 --n=16 --crf=16 --audio=public/audio/roman.mp3 --out=out/roman-telescope-night-3d.mp4
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
