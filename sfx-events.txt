@@ -1,0 +1,18 @@
+7.20s whoosh
+11.80s whoosh
+19.80s whoosh
+26.80s whoosh
+30.60s whoosh
+38.60s whoosh
+46.60s whoosh
+1.00s ding
+20.90s ding
+35.10s ding
+24.40s swell
+46.90s swell
+5.00s click
+12.90s click
+17.30s click
+31.70s click
+39.20s click
+17 coded events + coded pad
