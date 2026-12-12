@@ -10,7 +10,7 @@ export function makePost(ovTex, { bloomStrength = 0.3, bloomRadius = 0.45, bloom
   const addPass = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, w: { value: 1 } }, vertexShader: vert,
     fragmentShader: 'uniform sampler2D tex; uniform float w; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(tex, vUv).rgb * w, 1.0); }',
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, depthTest: false, depthWrite: false, transparent: true }));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), bloomStrength, bloomRadius, bloomThreshold);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bloomStrength, bloomRadius, bloomThreshold);
   const grade = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tex: { value: accum.texture }, cap: { value: ovTex }, seed: { value: 0 } }, vertexShader: vert,
     fragmentShader: `uniform sampler2D tex, cap; uniform float seed; varying vec2 vUv;
       float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
