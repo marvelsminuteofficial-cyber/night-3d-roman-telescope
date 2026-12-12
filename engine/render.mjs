@@ -21,8 +21,9 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-const angle = process.platform === 'darwin' ? ['--use-angle=metal'] : process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
+const angle = process.platform === 'darwin' ? ['--use-angle=metal'] : process.platform === 'win32' ? ['--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'];
 const browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME_PATH || (process.env.NIGHT_PUPPETEER_CHROME === '1' ? undefined : findChrome()) || undefined,
+  ignoreDefaultArgs: ['--disable-gpu'],
   args: ['--hide-scrollbars', '--force-color-profile=srgb', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--run-all-compositor-stages-before-draw', ...angle] });
 globalThis.__ready = false;
 const page = await browser.newPage();
