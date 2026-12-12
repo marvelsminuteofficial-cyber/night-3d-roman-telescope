@@ -39,12 +39,12 @@ function spiral(n, radius, arms, colors, size) {
 }
 const core = new THREE.Group(); core.position.set(2, 142, -168); core.rotation.x = 1.12; scene.add(core);
 core.add(spiral(9000, 42, 3, [[1, .82, .5], [1, .62, .34], [.75, .5, .95], [.45, .6, 1]], 0.55));
-halo(1.6, 1.05, 0.55, 58, core, V(0, 0, 0));
+halo(0.95, 0.62, 0.32, 40, core, V(0, 0, 0));
 const nebula = new THREE.Group(); nebula.position.set(-46, 112, -150); scene.add(nebula);
 for (let i = 0; i < 24; i++) {
-  const cols = [[1.5, .55, .8], [.8, .55, 1.5], [.45, 1.1, 1.4], [1.5, .95, .45]];
+  const cols = [[0.85, .32, .45], [.45, .32, .85], [.26, .62, .8], [.85, .54, .26]];
   const c = cols[i % 4];
-  halo(c[0], c[1], c[2], 15 + hash(i * 3) * 26, nebula,
+  halo(c[0], c[1], c[2], 11 + hash(i * 3) * 18, nebula,
     V((hash(i * 3 + 1) - .5) * 48, (hash(i * 3 + 2) - .5) * 32, (hash(i * 3 + 3) - .5) * 14));
 }
 nebula.add(spiral(2600, 27, 2, [[1, .7, .85], [.8, .55, 1], [.5, .75, 1]], 0.4));
@@ -85,7 +85,7 @@ scene.add(new THREE.HemisphereLight(new THREE.Color(0.42, 0.42, 0.95), new THREE
 // ---------- camera rail: ship -> lighthouse -> telescope -> globe -> core -> nebula -> planets -> galaxies -> home ----------
 const camera = new THREE.PerspectiveCamera(52, W / H, 0.05, 1200);
 const KEYS = [
-  [0.0, V(9.4, 2.1, 11.4), V(0.8, 4.2, -0.5)],
+  [0.0, V(11.8, 2.6, 13.5), V(0.2, 4.2, -0.5)],
   [4.6, V(7.2, 3.4, 9.6), V(-1.5, 5.0, -16)],
   [7.4, V(4.6, 5.2, 6.5), V(-4, 9, -62)],
   [12.0, V(1.5, 13, -6), V(7, 27, -34)],
@@ -95,10 +95,10 @@ const KEYS = [
   [27.2, V(-4, 116, -96), V(2, 142, -168)],
   [31.0, V(-20, 118, -104), V(-46, 112, -150)],
   [35.0, V(-30, 104, -42), V(0, 96, -78)],
-  [39.0, V(18, 118, -52), V(-4, 172, -235)],
+  [39.0, V(26, 126, -38), V(-4, 172, -235)],
   [43.0, V(10, 72, -30), V(4, 60, -60)],
-  [47.0, V(-6, 22, 2), V(0, 8, -30)],
-  [total, V(10.5, 3.6, 14.5), V(0, 9, -24)],
+  [47.0, V(-9, 16, 10), V(-1, 6, -26)],
+  [total, V(13.5, 4.6, 17.5), V(-1.5, 6.5, -20)],
 ];
 const rig = makeRig(camera, KEYS, total);
 
@@ -116,7 +116,7 @@ function overlay(t) {
   O.numeral(A.globe, Math.round(10 * easeInOut(seg(t, 20.9, 22.2))) + 'B', 'PIXELS IN ONE MOSAIC', 20.9, 24.1, t, 0, -330);
   O.numeral(A.core, Math.round(300 * easeInOut(seg(t, 24.4, 25.8))) + 'M', 'SUNS IN THE GALACTIC HEART', 24.4, 27.2, t, 0, 330);
   O.chip(A.nebula, 'CARINA NEBULA', { sub: '2.5 MILLION STARS', dx: 215, dy: -110, a0: 31.7, a1: 34.7 }, t);
-  O.numeral(A.globe, Math.round(100 * easeInOut(seg(t, 35.1, 36.5))) + ',000', 'NEW PLANETS TO HUNT', 35.1, 38.6, t, 0, 340);
+  O.numeral(A.globe, Math.round(100 * easeInOut(seg(t, 35.1, 36.5))) + ',000', 'NEW PLANETS TO HUNT', 35.1, 38.6, t, -110, 340);
   O.chip(A.galaxy, 'DARK ENERGY', { sub: 'STRETCHING THE UNIVERSE', dx: -205, dy: -120, a0: 39.2, a1: 42.9 }, t);
   O.stamp('A WIDER EYE', W / 2, 1400, 46.9, total - 0.4, t);
   captions(t);
@@ -127,7 +127,7 @@ function overlay(t) {
 function pose(t) {
   oceanP.update(t); shipP.update(t); lighthouse.update(t); clouds.update(t);
   const space = seg(t, 18, 26) * (1 - seg(t, 43, 49));
-  sat.update(t, { jam: false, on: t > 12.5, satOn: t > 12.5 });
+  sat.update(t, { jam: false, on: t > 12.5 && t < 20.5, satOn: true });
   sky.update(t, { spin: 0.004 * t, space, trail: 0, starOp: 0.6 + 0.4 * smooth(seg(t, 0.5, 2)) });
   globeP.globe.rotation.y = t * 0.05;
   core.rotation.z = t * 0.02;
