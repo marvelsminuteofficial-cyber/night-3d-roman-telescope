@@ -1,7 +1,7 @@
 // Roman Telescope — night 3D explainer built on the Night 3D Explainer Style kit (./engine).
 // Voice sets the clock: audio/words.json word timings; total = last word + 3.4 s tail for the ending stamp.
-import { THREE, V, D2R, scene, renderer, YEL, RED, CYAN, halo, pts, hash } from './engine/core.js';
-import { W, H, clamp, lerp, seg, smooth, easeOut, easeInOut } from './engine/lib.js';
+import { THREE, V, D2R, scene, renderer, YEL, RED, CYAN, halo, pts } from './engine/core.js';
+import { W, H, clamp, lerp, seg, smooth, easeOut, easeInOut, hash } from './engine/lib.js';
 import { buildOcean, buildShip, buildLighthouse, buildClouds, buildSky, buildSatellite, buildGlobe } from './engine/props.js';
 import { makeOverlay, loadFonts } from './engine/overlay.js';
 import { makeRig } from './engine/camera.js';
@@ -21,7 +21,7 @@ const sky = buildSky();
 const LAT = 34 * D2R, qSea = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, Math.sin(LAT), -Math.cos(LAT)));
 sky.sky.quaternion.copy(qSea);
 const sat = buildSatellite(sea, V(7, 27, -34), V(0, 6.8, -0.6));
-sat.sat.scale.setScalar(2.6);
+sat.satBody.scale.setScalar(2.6);
 const GLOBE_C = V(0, 96, -78);
 const globeP = buildGlobe(GLOBE_C, 14);
 for (const [lat, lon] of [[28, -82], [51, 0], [35, 139], [-33, 151], [19, 73], [64, -21]]) globeP.pin(lat, lon);
