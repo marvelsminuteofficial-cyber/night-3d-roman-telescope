@@ -1,0 +1,51 @@
+{
+ "voice": {
+  "file": "public/audio/roman.mp3",
+  "at": 0,
+  "gain_db": 0
+ },
+ "sfx": [
+  {
+   "name": "ding",
+   "at": 1.0,
+   "gain_db": -16,
+   "why": "300M numeral"
+  },
+  {
+   "name": "whoosh",
+   "at": 7.2,
+   "gain_db": -17,
+   "why": "fly to telescope"
+  },
+  {
+   "name": "whoosh",
+   "at": 19.8,
+   "gain_db": -17,
+   "why": "fly to globe"
+  },
+  {
+   "name": "swell",
+   "at": 24.4,
+   "gain_db": -16,
+   "why": "galactic core"
+  },
+  {
+   "name": "whoosh",
+   "at": 30.6,
+   "gain_db": -17,
+   "why": "nebula"
+  },
+  {
+   "name": "ding",
+   "at": 35.1,
+   "gain_db": -16,
+   "why": "planets numeral"
+  },
+  {
+   "name": "swell",
+   "at": 46.9,
+   "gain_db": -15,
+   "why": "ending stamp"
+  }
+ ]
+}

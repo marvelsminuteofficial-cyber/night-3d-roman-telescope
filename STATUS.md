@@ -1,8 +1,9 @@
 # Status — Roman Telescope Night 3D
-- 2026-12-12: Skill zip inspected as text only; no code from the zip executed or
-  uploaded (licence forbids redistribution). Style rules reimplemented clean-room.
-- Topic researched from trending coverage: Roman first images, 7 Dec 2026.
-- Script 126 words; voiceover generated and verified (47.74 s, peak -2.17 dB).
-- Audio mix: coded SFX + coded pad, 52.0 s, -14.84 LUFS, -1.67 dBTP.
-- QA assertions pass (11 caption sentences, 5 labels, deterministic pose).
-- Next: push, stills render on GitHub Actions, inspect contact sheet, final render.
+- 2026-12-12: User directed uploading the Night 3D Explainer skill files and using
+  them; repo switched to private so skill files are not publicly redistributed.
+- Topic: Roman Space Telescope first images (7 Dec 2026), trending coverage.
+- Script 126 words; voiceover verified 47.74 s, peak -2.17 dB.
+- Audio: voice + coded SFX + coded pad, 52.0 s, -14.84 LUFS, -1.67 dBTP.
+- Film built on skill engine (ship/sea/lighthouse/globe/satellite/sky) plus
+  galactic core, nebula, planets, galaxies; captions from audio/words.json.
+- Next: stills on GitHub Actions, contact-sheet inspection, final render n=16.

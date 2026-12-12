@@ -1,0 +1,32 @@
+{
+ "title": "roman-telescope-night-3d",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+0%",
+ "voiceover": "public/audio/roman.mp3",
+ "music": "",
+ "music_under_voice_db": 22,
+ "keywords": [
+  "three",
+  "hundred",
+  "million",
+  "stars",
+  "nasa",
+  "roman",
+  "telescope",
+  "hubble",
+  "ten",
+  "billion",
+  "pixels",
+  "milky",
+  "carina",
+  "nebula",
+  "planets",
+  "galaxies",
+  "dark",
+  "energy",
+  "first",
+  "wider",
+  "eye"
+ ],
+ "cta_word": ""
+}
