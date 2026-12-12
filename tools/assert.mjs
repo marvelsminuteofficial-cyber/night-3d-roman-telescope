@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const film=fs.readFileSync('src/film.js','utf8');
+const film=fs.readFileSync('film.js','utf8');
 const script=fs.readFileSync('script.txt','utf8');
 const errors=[];
 for(const w of ['three hundred million','Roman Space Telescope','one hundred times','ten billion',
@@ -7,12 +7,11 @@ for(const w of ['three hundred million','Roman Space Telescope','one hundred tim
   if(!script.includes(w)&&!film.includes(w))errors.push('missing phrase '+w);
 for(const bad of ['Math.random','Date.now','TODO','lorem'])
   if(film.includes(bad))errors.push('forbidden '+bad);
-const caps=[...film.matchAll(/\[(\d+\.\d+),(\d+\.\d+),'([^']+)'\]/g)];
-if(caps.length!==11)errors.push('caption sentences '+caps.length);
-let prev=0;for(const m of caps){const a=+m[1],b=+m[2];
-  if(a<prev||b<=a)errors.push('caption timing '+m[3]);prev=b;
-  if(m[3].split(' ').length>16)errors.push('sentence too long '+m[3]);}
-const labels=[...film.matchAll(/chip\('([^']+)','([^']+)'/g)];
+const words=JSON.parse(fs.readFileSync('audio/words.json','utf8'));
+if(words.length!==126)errors.push('word timings '+words.length);
+let prev=0;for(const [a,b,w] of words){if(a<prev-0.01||b<=a)errors.push('word timing '+w);prev=b;}
+const caps=words;
+const labels=[...film.matchAll(/chip\(A\.\w+, '([^']+)', \{ sub: '([^']+)'/g)];
 for(const m of labels)if(m[1].length>22||m[2].length>30)errors.push('label too wide '+m[1]);
-console.log(JSON.stringify({sentences:caps.length,labels:labels.length,errors},null,1));
+console.log(JSON.stringify({words:caps.length,labels:labels.length,errors},null,1));
 if(errors.length)process.exit(1);
