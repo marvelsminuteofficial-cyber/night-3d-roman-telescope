@@ -8,7 +8,7 @@ import { makePost } from './engine/post.js';
 
 const WORDS = await (await fetch('./audio/words.json')).json();
 const CFG = await (await fetch('./config.json')).json();
-export const total = WORDS[WORDS.length - 1][1] + 2.5; // ~38.05 s
+export const total = WORDS[WORDS.length - 1][1] + 2.5; // ~38.96 s
 
 scene.fog = new THREE.FogExp2(0x05030f, 0.0045);
 
@@ -143,15 +143,15 @@ const KEYS = [
   [2.6, V(6, 7, -26), B0],                            // whip across to twin B
   [5.2, V(0, 10, -2), MID],                           // pull back: both monsters, 570 numeral
   [8.2, V(-20, -3, -26), A0],                         // dive under A's disk
-  [11.0, V(16, 13, -14), MID],                        // orbit wide, 5M numeral
-  [13.8, V(-4, -9, -8), V(2, 4, -44)],                // Chandra foreground pass
-  [16.6, V(23, 2, -30), B0],                          // close on B, 2B numeral
-  [19.6, V(-26, 16, -8), MID],                        // galaxy streams wide
-  [22.6, V(24, -10, -12), MID],                       // opposite orbit, circling kings
-  [25.4, V(0, 6, -16), MID],                          // merger preview, GW rings ignite
-  [28.4, V(-9, 1, -28), MID],                         // dive toward centre
-  [31.2, V(12, 14, -4), MID],                         // pull back ringing space
-  [34.2, V(0, 8, 6), MID],                            // ending wide, stamp
+  [11.4, V(16, 13, -14), MID],                        // orbit wide, 10M+ numeral
+  [14.2, V(-4, -9, -8), V(2, 4, -44)],                // Chandra foreground pass
+  [17.1, V(23, 2, -30), B0],                          // close on B, 2B numeral
+  [20.1, V(-26, 16, -8), MID],                        // galaxy streams wide
+  [23.1, V(24, -10, -12), MID],                       // opposite orbit, circling kings
+  [26.0, V(0, 6, -16), MID],                          // merger preview, GW rings ignite
+  [29.0, V(-9, 1, -28), MID],                         // dive toward centre
+  [31.9, V(12, 14, -4), MID],                         // pull back ringing space
+  [35.1, V(0, 8, 6), MID],                            // ending wide, stamp
   [total, V(0, 10, 13), MID],
 ];
 const rig = makeRig(camera, KEYS, total, { bankAmount: 0.13 });
@@ -163,14 +163,14 @@ await loadFonts();
 const captions = O.makeCaptions(WORDS, { keywords: CFG.keywords || [], y: 300 });
 function overlay(t) {
   O.clear();
-  O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.4 }, t);
-  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 5.7, 7.0))) + '', 'LIGHT-YEARS APART', 5.7, 9.6, t, 0, 330);
-  O.numeral(A.a, Math.round(5 * easeInOut(seg(t, 11.9, 12.7))) + 'M', 'SUNS EACH', 11.9, 14.3, t, 60, -320);
-  O.chip(A.tel, 'CHANDRA X-RAY', { sub: 'SAW THEM FIRST', dx: 170, dy: -150, a0: 13.6, a1: 16.4 }, t);
-  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 15.1, 15.9))) + 'B', 'YEARS OLD UNIVERSE', 15.1, 17.9, t, -60, 320);
-  O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 20.9, a1: 24.3 }, t);
-  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: 360, a0: 26.4, a1: 30.2 }, t);
-  O.stamp('A COSMIC CRASH', W / 2, 1400, 34.6, total - 0.3, t);
+  O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.6 }, t);
+  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 6.05, 7.35))) + '', 'LIGHT-YEARS APART', 6.05, 9.95, t, 0, 330);
+  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 12.3, 13.1))) + 'M' + (t > 13.1 ? '+' : ''), 'SUNS EACH', 12.3, 14.7, t, 60, -320);
+  O.chip(A.tel, 'CHANDRA X-RAY', { sub: 'SAW THEM FIRST', dx: 170, dy: -150, a0: 14.1, a1: 16.9 }, t);
+  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 15.6, 16.4))) + 'B', 'YEARS OLD UNIVERSE', 15.6, 18.4, t, -60, 320);
+  O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 21.5, a1: 24.9 }, t);
+  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: 360, a0: 27.0, a1: 30.8 }, t);
+  O.stamp('A COSMIC CRASH', W / 2, 1400, 35.4, total - 0.3, t);
   captions(t);
   O.ovTex.needsUpdate = true;
 }
@@ -203,8 +203,8 @@ function pose(t) {
     bc.setXYZ(i, b, b * 0.82, b * 1.05);
   }
   bp.needsUpdate = true; bc.needsUpdate = true;
-  // gravitational-wave rings: faint early, strong from the merger line (25.2 s)
-  const gwPower = 0.25 + 0.75 * smooth(seg(t, 24.8, 27.5));
+  // gravitational-wave rings: faint early, strong from the merger line (25.7 s)
+  const gwPower = 0.25 + 0.75 * smooth(seg(t, 25.4, 28.1));
   for (let i = 0; i < gwRings.length; i++) {
     const ph = (t * 0.16 + i / gwRings.length) % 1;
     const ring = gwRings[i];
