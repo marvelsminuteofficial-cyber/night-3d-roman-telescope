@@ -28,7 +28,7 @@ const starsFar = starShell(5200, 190, 320, 1.15, 11);
 const starsNear = starShell(900, 70, 150, 0.8, 47);
 for (let i = 0; i < 16; i++) {
   const c = [[0.34, 0.16, 0.62], [0.12, 0.3, 0.66], [0.62, 0.24, 0.4], [0.1, 0.44, 0.5]][i % 4];
-  halo(c[0], c[1], c[2], 55 + hash(i * 3) * 80, scene,
+  halo(c[0]*.45, c[1]*.45, c[2]*.45, 55 + hash(i * 3) * 80, scene,
     V((hash(i * 3 + 1) - 0.5) * 260, (hash(i * 3 + 2) - 0.5) * 190, -190 - hash(i) * 70));
 }
 
@@ -39,7 +39,7 @@ function spiralPts(n, rIn, rOut, arms, colors, size, seed, flat = 0.055) {
     const k = Math.pow(hash(i * 3 + seed), 0.72), r = rIn + k * (rOut - rIn);
     const a = (i % arms) / arms * 6.283 + r * 0.34 + (hash(i * 3 + 1 + seed) - 0.5) * (0.55 - k * 0.3);
     pos.setXYZ(i, Math.cos(a) * r, (hash(i * 3 + 2 + seed) - 0.5) * r * flat * 2, Math.sin(a) * r);
-    const c = colors[Math.min(colors.length - 1, Math.floor(k * colors.length))], b = (1.25 - k * 0.75) * (0.7 + hash(i * 7 + seed) * 0.6);
+    const c = colors[Math.min(colors.length - 1, Math.floor(k * colors.length))], b = (1.0 - k * 0.6) * (0.55 + hash(i * 7 + seed) * 0.45);
     col.setXYZ(i, c[0] * b, c[1] * b, c[2] * b);
   }
   return p;
@@ -50,44 +50,44 @@ function makeBlackHole(scale, diskColors, jetColor, seed) {
     new THREE.MeshBasicMaterial({ color: 0x000000 }));
   g.add(horizon);
   const photon = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.16, 12, 90),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.75, 0.75), fog: false }));
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.35, 0.9, 0.38), fog: false }));
   photon.rotation.x = Math.PI / 2 - 0.32; g.add(photon);
   const photon2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.07, 10, 90),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.15, 0.9), fog: false, transparent: true, opacity: 0.8 }));
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 0.6, 0.45), fog: false, transparent: true, opacity: 0.8 }));
   photon2.rotation.x = Math.PI / 2 + 0.55; g.add(photon2);
   const disk = new THREE.Group(); disk.rotation.x = 0.32; g.add(disk);
   const diskPts = spiralPts(6500, 3.5, 11.5, 3, diskColors, 0.34, seed);
   disk.add(diskPts);
   const diskRing = new THREE.Mesh(new THREE.TorusGeometry(6.4, 1.5, 10, 80),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 0.62, 0.24), transparent: true, opacity: 0.16,
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 0.62, 0.24), transparent: true, opacity: 0.07,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   diskRing.rotation.x = Math.PI / 2; diskRing.scale.z = 0.16; disk.add(diskRing);
   const jets = new THREE.Group(); jets.rotation.z = 0.32; g.add(jets);
   for (const dir of [1, -1]) {
     const jet = new THREE.Mesh(new THREE.ConeGeometry(1.15, 30, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: jetColor, transparent: true, opacity: 0.30,
+      new THREE.MeshBasicMaterial({ color: jetColor, transparent: true, opacity: 0.11,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     jet.position.y = dir * 16.5; if (dir < 0) jet.rotation.x = Math.PI; jets.add(jet);
     const core = new THREE.Mesh(new THREE.ConeGeometry(0.38, 30, 14, 1, true),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.9, 2.4), transparent: true, opacity: 0.55,
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.9, 1.2), transparent: true, opacity: 0.2,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     core.position.y = dir * 16.5; if (dir < 0) core.rotation.x = Math.PI; jets.add(core);
   }
-  halo(1.5, 0.95, 0.45, 17, g, V(0, 0, 0));
+  halo(0.55, 0.34, 0.16, 13, g, V(0, 0, 0));
   g.scale.setScalar(scale);
   scene.add(g);
   return { g, disk, diskPts, jets, photon, photon2 };
 }
-const bhA = makeBlackHole(1.12, [[2.2, 1.5, 0.7], [1.9, 1.0, 0.38], [1.2, 0.55, 0.5], [0.55, 0.4, 0.95]], new THREE.Color(0.35, 0.75, 1.6), 101);
-const bhB = makeBlackHole(0.96, [[2.0, 1.35, 0.85], [1.7, 0.85, 0.55], [1.0, 0.5, 0.8], [0.45, 0.45, 1.05]], new THREE.Color(0.85, 0.5, 1.7), 307);
+const bhA = makeBlackHole(1.12, [[1.05, 0.72, 0.34], [0.9, 0.48, 0.2], [0.58, 0.28, 0.3], [0.3, 0.24, 0.55]], new THREE.Color(0.2, 0.45, 0.9), 101);
+const bhB = makeBlackHole(0.96, [[0.95, 0.65, 0.42], [0.82, 0.42, 0.3], [0.52, 0.28, 0.45], [0.28, 0.28, 0.6]], new THREE.Color(0.48, 0.3, 0.95), 307);
 
 // host-galaxy star streams swirling around each hole + tidal bridge between them
 function galaxyStream(seed, colors) {
   const p = spiralPts(4200, 9, 34, 2, colors, 0.42, seed, 0.16);
   p.rotation.x = 0.5; scene.add(p); return p;
 }
-const galA = galaxyStream(503, [[1.15, 0.9, 0.6], [0.9, 0.7, 0.75], [0.55, 0.6, 1.0]]);
-const galB = galaxyStream(701, [[1.05, 0.82, 0.72], [0.85, 0.62, 0.9], [0.5, 0.55, 1.05]]);
+const galA = galaxyStream(503, [[0.62, 0.48, 0.32], [0.5, 0.4, 0.45], [0.32, 0.36, 0.6]]);
+const galB = galaxyStream(701, [[0.58, 0.46, 0.42], [0.48, 0.36, 0.52], [0.3, 0.34, 0.62]]);
 const bridge = pts(2600, 0.36, true); scene.add(bridge);
 const bridgeSeed = [];
 for (let i = 0; i < 2600; i++) bridgeSeed.push([hash(i * 3 + 9), (hash(i * 3 + 10) - 0.5), (hash(i * 3 + 11) - 0.5), hash(i * 7 + 9)]);
@@ -124,7 +124,7 @@ const chandra = new THREE.Group(); scene.add(chandra);
   const dish = new THREE.Mesh(new THREE.SphereGeometry(1.25, 22, 10, 0, Math.PI * 2, 0, Math.PI / 3.1),
     new THREE.MeshStandardMaterial({ color: 0xdbe5f2, roughness: 0.35, metalness: 0.6, side: THREE.DoubleSide }));
   dish.position.set(0, -5.4, 0.8); dish.rotation.x = 2.7; chandra.add(dish);
-  halo(0.7, 1.2, 1.7, 5.5, chandra, V(0, 4.1, 0));
+  halo(0.3, 0.55, 0.8, 5.5, chandra, V(0, 4.1, 0));
   chandra.rotation.set(0.9, 0.4, -0.7);
 }
 
@@ -228,6 +228,6 @@ function lights() {
   key.position.copy(focus).add(V(-24, 36, 26)); key.target.position.copy(focus);
   rim.position.copy(focus).add(V(30, 14, -30)); rim.target.position.copy(focus);
 }
-const renderAt = makePost(O.ovTex, { bloomStrength: 0.42, bloomRadius: 0.5, bloomThreshold: 0.85 })(camera, { pose, shoot, lights, overlay });
+const renderAt = makePost(O.ovTex, { bloomStrength: 0.16, bloomRadius: 0.4, bloomThreshold: 1.15 })(camera, { pose, shoot, lights, overlay });
 window.renderAt = renderAt; window.total = total;
 export { renderAt };
