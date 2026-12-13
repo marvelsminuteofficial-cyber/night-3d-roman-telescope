@@ -22,7 +22,7 @@ export function makeOverlay(camera) {
     const boxK = seg(t, a0 + 0.05, a0 + 0.3), subK = smooth(seg(t, a0 + 0.1, a0 + 0.24)), txtK = smooth(seg(t, a0 + 0.13, a0 + 0.28));
     const fs = big ? 46 : 36; o.font = `800 ${fs}px IB`; const tw = o.measureText(text).width; o.font = '700 22px IB'; const sw = sub ? o.measureText(sub).width + 4 : 0;
     const w = Math.max(tw, sw) + 56, h = (big ? 68 : 58) + (sub ? 28 : 0);
-    const cx = clamp(ax + dx, w / 2 + 36, W - w / 2 - 36), cy = clamp(ay + dy, 470, H - 320);
+    const cx = clamp(ax + dx, w / 2 + 36, W - w / 2 - 36), cy = clamp(ay + dy, 470, 1180); // safe-zone: chips stay above caption band
     const sc = (boxK > 0 ? 0.55 + 0.45 * backOut(boxK, 2.4) : 0) * (0.9 + 0.1 * out);
     const ex = cx, ey = cy + (cy > ay ? -h / 2 : h / 2) * sc;
     o.save(); o.globalAlpha = out;
@@ -47,7 +47,7 @@ export function makeOverlay(camera) {
   function numeral(anchor, text, sub, a0, a1, t, dx = 0, dy = -200) {
     const k = smooth(seg(t, a0, a0 + 0.2)) * (1 - smooth(seg(t, a1, a1 + 0.25))); if (k <= 0) return;
     const [ax, ay, vis] = anchor ? toScreen(anchor) : [W / 2, H / 2, true]; if (!vis) return;
-    const x = clamp(ax + dx, 300, W - 300), y = clamp(ay + dy, 520, H - 380);
+    const x = clamp(ax + dx, 300, W - 300), y = clamp(ay + dy, 520, 1160); // safe-zone: numeral+sub stay above caption band
     const pop = seg(t, a0, a0 + 0.32), s = (0.5 + 0.5 * backOut(pop, 2.6)) * (1 + 0.04 * spring(t, a0 + 0.32, 2.5, 6)), rot = -0.06 * (1 - easeOut(pop)) + 0.012 * spring(t, a0 + 0.3, 2, 5);
     o.save(); o.globalAlpha = k; o.translate(x, y); o.rotate(rot); o.scale(s, s); o.textAlign = 'center'; o.textBaseline = 'middle';
     o.font = '800 168px IB'; o.shadowColor = 'rgba(255,140,20,0.65)'; o.shadowBlur = 40; o.lineWidth = 10; o.strokeStyle = 'rgba(20,12,30,0.85)'; o.lineJoin = 'round'; o.strokeText(text, 0, 0); o.shadowBlur = 0;
@@ -82,12 +82,19 @@ export function makeOverlay(camera) {
       o.textBaseline = 'middle'; o.textAlign = 'left';
       lines.forEach((ln, li) => {
         const full = ln.reduce((a, [, w]) => a + w + sp, -sp); let x = W / 2 - full / 2; const yy = y + li * (size + 16);
-        for (const [i, w] of ln) {
+        const pos = ln.map(([i, w]) => { const px = x; x += w + sp; return [i, w, px]; });
+        const vis = pos.filter(([i]) => shown.includes(i));
+        if (vis.length) { // high-contrast backing pill behind shown words (safe-zone contract)
+          const x0 = vis[0][2] - 22, x1 = vis[vis.length - 1][2] + vis[vis.length - 1][1] + 22;
+          o.fillStyle = 'rgba(4,5,14,0.74)'; rr(x0, yy - 46, x1 - x0, 92, 18); o.fill();
+          o.strokeStyle = 'rgba(255,255,255,0.16)'; o.lineWidth = 2; o.stroke();
+        }
+        for (const [i, w, px] of pos) {
           if (shown.includes(i)) {
-            if (i === ki) { o.fillStyle = YEL; rr(x - 2, yy - 38, w + 4, 76, 10); o.fill(); o.fillStyle = '#111'; o.fillText(CW[i][0], x + 12, yy + 2); }
-            else { o.shadowColor = 'rgba(0,0,0,0.7)'; o.shadowBlur = 14; o.fillStyle = i === cur ? '#ffffff' : 'rgba(205,205,212,0.6)'; o.fillText(CW[i][0], x, yy + 2); o.shadowBlur = 0; }
+            if (i === ki) { o.fillStyle = YEL; rr(px - 2, yy - 38, w + 4, 76, 10); o.fill(); o.fillStyle = '#111'; o.fillText(CW[i][0], px + 12, yy + 2); }
+            else { o.lineWidth = 7; o.strokeStyle = 'rgba(0,0,0,0.85)'; o.lineJoin = 'round'; o.strokeText(CW[i][0], px, yy + 2);
+                   o.fillStyle = i === cur ? '#ffffff' : 'rgba(228,231,238,0.82)'; o.fillText(CW[i][0], px, yy + 2); }
           }
-          x += w + sp;
         }
       });
     };
