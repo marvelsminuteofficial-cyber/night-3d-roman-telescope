@@ -1,149 +1,160 @@
-// Roman Telescope — night 3D explainer built on the Night 3D Explainer Style kit (./engine).
-// Voice sets the clock: audio/words.json word timings; total = last word + 3.4 s tail for the ending stamp.
-import { THREE, V, D2R, scene, renderer, YEL, RED, CYAN, halo, pts } from './engine/core.js';
+// Twin supermassive black holes — 100% custom world, no template props, fully custom world.
+// Fast-paced: hook frame already close on black hole A, camera keys every 2-3.5 s.
+import { THREE, V, D2R, scene, halo, pts } from './engine/core.js';
 import { W, H, clamp, lerp, seg, smooth, easeOut, easeInOut, hash } from './engine/lib.js';
-import { buildOcean, buildShip, buildLighthouse, buildClouds, buildSky, buildSatellite, buildGlobe } from './engine/props.js';
 import { makeOverlay, loadFonts } from './engine/overlay.js';
 import { makeRig } from './engine/camera.js';
 import { makePost } from './engine/post.js';
 
 const WORDS = await (await fetch('./audio/words.json')).json();
 const CFG = await (await fetch('./config.json')).json();
-export const total = WORDS[WORDS.length - 1][1] + 3.4;
+export const total = WORDS[WORDS.length - 1][1] + 2.5; // ~38.05 s
 
-// ---------- world: sea, ship, lighthouse, sky, telescope satellite, globe ----------
-const sea = new THREE.Group(); scene.add(sea);
-const oceanP = buildOcean(sea);
-const shipP = buildShip(sea); shipP.ship.visible = false;
-const lighthouse = buildLighthouse(sea, V(-4, 0, -62)); lighthouse.home.visible = false;
-const clouds = buildClouds(scene);
-const sky = buildSky();
-const LAT = 34 * D2R, qSea = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, Math.sin(LAT), -Math.cos(LAT)));
-sky.sky.quaternion.copy(qSea);
-const sat = buildSatellite(sea, V(7, 27, -34), V(0, 6.8, -0.6));
-sat.satBody.scale.setScalar(2.6);
-const GLOBE_C = V(0, 96, -78);
-const globeP = buildGlobe(GLOBE_C, 14);
-globeP.globeRoot.visible = false;
+scene.fog = new THREE.FogExp2(0x05030f, 0.0045);
 
-
-// ---------- v2 custom world: mountaintop observatory + mosaic photo panel ----------
-const obs = new THREE.Group(); obs.position.set(0, 0, -8); scene.add(obs);
-const rockMat = new THREE.MeshStandardMaterial({ color: 0x2c3550, roughness: .95, flatShading: true });
-const rock = new THREE.Mesh(new THREE.ConeGeometry(13, 15, 9), rockMat); rock.position.y = 3.4; obs.add(rock);
-const plateau = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 9, 1.6, 9), rockMat); plateau.position.y = 10.6; obs.add(plateau);
-const domeMat = new THREE.MeshStandardMaterial({ color: 0xd8dee8, roughness: .35, metalness: .55 });
-const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.6, 24), domeMat); domeBase.position.set(-1.6, 12.7, 0); obs.add(domeBase);
-const dome = new THREE.Mesh(new THREE.SphereGeometry(3.4, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), domeMat); dome.position.set(-1.6, 14, 0); obs.add(dome);
-const slit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, .3), new THREE.MeshStandardMaterial({ color: 0x11182c, roughness: .6 }));
-slit.position.set(-1.6, 15.2, 3.05); slit.rotation.x = -.5; obs.add(slit);
-const scope = new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, 5.4, 16),
-  new THREE.MeshStandardMaterial({ color: 0xc9a44a, roughness: .3, metalness: .8 }));
-scope.position.set(-1.6, 15.6, 1.6); scope.rotation.x = 1.0; obs.add(scope);
-halo(1.3, .9, .45, 7, obs, V(-1.6, 17.6, 3.4));
-const dishMat = new THREE.MeshStandardMaterial({ color: 0xb9c6d8, roughness: .4, metalness: .5, side: THREE.DoubleSide });
-for (const [dx, dz, sc] of [[4.6, 1.8, 1], [5.6, -2.6, .7], [-5.8, -2.2, .8]]) {
-  const dish = new THREE.Mesh(new THREE.SphereGeometry(2.1 * sc, 22, 10, 0, Math.PI * 2, 0, Math.PI / 3.2), dishMat);
-  dish.position.set(dx, 12.6, dz); dish.rotation.x = 2.5; obs.add(dish);
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 2.2, 8), rockMat);
-  mast.position.set(dx, 11.4, dz); obs.add(mast);
-}
-for (let i = 0; i < 26; i++) {
-  const a = hash(i * 3) * 6.28, r = 5.6 + hash(i * 3 + 1) * 2.2;
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffb45e }));
-  lamp.position.set(Math.cos(a) * r, 11.55, Math.sin(a) * r); obs.add(lamp);
-}
-const obsLight = new THREE.PointLight(0xff9a3c, 60, 42, 2); obsLight.position.set(0, 16, 4); obs.add(obsLight);
-// mosaic photo panel where the globe used to be: 28 glowing tiles = the Roman mosaic
-const mosaic = new THREE.Group(); mosaic.position.copy(GLOBE_C); scene.add(mosaic);
-for (let i = 0; i < 28; i++) {
-  const col = i % 7, row = Math.floor(i / 7);
-  const tile = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(.72 - hash(i * 3) * .25, .75, .16 + hash(i * 3 + 1) * .22), transparent: true, opacity: .92 }));
-  tile.position.set((col - 3) * 6.9, (1.5 - row) * 6.9, 0); mosaic.add(tile);
-  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(tile.geometry),
-    new THREE.LineBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .55 }));
-  edge.position.copy(tile.position); mosaic.add(edge);
-}
-mosaic.add(spiral(5200, 26, 3, [[1, .85, .55], [1, .65, .4], [.7, .55, 1]], .3));
-halo(.8, .6, 1.1, 52, mosaic, V(0, 0, -4));
-
-// ---------- extra deep-sky props: galactic core, Carina nebula, planets, galaxies ----------
-function spiral(n, radius, arms, colors, size) {
-  const p = pts(n, size, true); const pos = p.geometry.attributes.position, col = p.geometry.attributes.color;
+// ---------- starfield + nebula wash (custom) ----------
+function starShell(n, rMin, rMax, size, seed) {
+  const p = pts(n, size, true), pos = p.geometry.attributes.position, col = p.geometry.attributes.color;
   for (let i = 0; i < n; i++) {
-    const r = Math.pow(hash(i * 3), 0.62) * radius, a = (i % arms) / arms * 6.283 + r * 0.16 + (hash(i * 3 + 1) - 0.5) * 0.5;
-    pos.setXYZ(i, Math.cos(a) * r, (hash(i * 3 + 2) - 0.5) * radius * 0.16 * (1 - r / radius), Math.sin(a) * r);
-    const c = colors[Math.min(colors.length - 1, Math.floor(r / radius * colors.length))], b = 0.65 + hash(i * 7) * 0.6;
+    const u = hash(i * 3 + seed) * 2 - 1, a = hash(i * 3 + 1 + seed) * 6.283, r = rMin + hash(i * 3 + 2 + seed) * (rMax - rMin);
+    const s = Math.sqrt(1 - u * u);
+    pos.setXYZ(i, Math.cos(a) * s * r, u * r * 0.72, Math.sin(a) * s * r - 60);
+    const warm = hash(i * 7 + seed), b = 0.35 + hash(i * 5 + seed) * 0.95;
+    col.setXYZ(i, b, b * (0.82 + warm * 0.18), b * (1.05 - warm * 0.35));
+  }
+  scene.add(p); return p;
+}
+const starsFar = starShell(5200, 190, 320, 1.15, 11);
+const starsNear = starShell(900, 70, 150, 0.8, 47);
+for (let i = 0; i < 16; i++) {
+  const c = [[0.34, 0.16, 0.62], [0.12, 0.3, 0.66], [0.62, 0.24, 0.4], [0.1, 0.44, 0.5]][i % 4];
+  halo(c[0], c[1], c[2], 55 + hash(i * 3) * 80, scene,
+    V((hash(i * 3 + 1) - 0.5) * 260, (hash(i * 3 + 2) - 0.5) * 190, -190 - hash(i) * 70));
+}
+
+// ---------- one black hole: event horizon, photon ring, accretion disk, jets ----------
+function spiralPts(n, rIn, rOut, arms, colors, size, seed, flat = 0.055) {
+  const p = pts(n, size, true), pos = p.geometry.attributes.position, col = p.geometry.attributes.color;
+  for (let i = 0; i < n; i++) {
+    const k = Math.pow(hash(i * 3 + seed), 0.72), r = rIn + k * (rOut - rIn);
+    const a = (i % arms) / arms * 6.283 + r * 0.34 + (hash(i * 3 + 1 + seed) - 0.5) * (0.55 - k * 0.3);
+    pos.setXYZ(i, Math.cos(a) * r, (hash(i * 3 + 2 + seed) - 0.5) * r * flat * 2, Math.sin(a) * r);
+    const c = colors[Math.min(colors.length - 1, Math.floor(k * colors.length))], b = (1.25 - k * 0.75) * (0.7 + hash(i * 7 + seed) * 0.6);
     col.setXYZ(i, c[0] * b, c[1] * b, c[2] * b);
   }
   return p;
 }
-const core = new THREE.Group(); core.position.set(2, 142, -168); core.rotation.x = 1.12; scene.add(core);
-core.add(spiral(9000, 42, 3, [[1, .82, .5], [1, .62, .34], [.75, .5, .95], [.45, .6, 1]], 0.55));
-halo(0.95, 0.62, 0.32, 40, core, V(0, 0, 0));
-const nebula = new THREE.Group(); nebula.position.set(-46, 112, -150); scene.add(nebula);
-for (let i = 0; i < 24; i++) {
-  const cols = [[0.85, .32, .45], [.45, .32, .85], [.26, .62, .8], [.85, .54, .26]];
-  const c = cols[i % 4];
-  halo(c[0], c[1], c[2], 11 + hash(i * 3) * 18, nebula,
-    V((hash(i * 3 + 1) - .5) * 48, (hash(i * 3 + 2) - .5) * 32, (hash(i * 3 + 3) - .5) * 14));
-}
-nebula.add(spiral(2600, 27, 2, [[1, .7, .85], [.8, .55, 1], [.5, .75, 1]], 0.4));
-const planets = [];
-const planetCols = [0xe0a458, 0x7ec8e3, 0xd97b6c, 0xa8d8a8, 0xc9a8e8, 0xf0d8a0];
-for (let i = 0; i < 6; i++) {
-  const g = new THREE.Group(); const r = 1.4 + hash(i * 3) * 1.6;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 18),
-    new THREE.MeshStandardMaterial({ color: planetCols[i], roughness: .6, flatShading: true }));
-  m.castShadow = true; g.add(m);
-  if (i % 2 === 0) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.65, r * .13, 8, 44),
-      new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: .5, metalness: .3 }));
-    ring.rotation.x = 1.35; g.add(ring);
-  }
-  halo(1.2, 1.0, 0.75, r * 4.6, g, V(0, 0, 0));
-  scene.add(g);
-  planets.push({ g, orbit: 24 + i * 6, speed: .13 + hash(i) * .11, phase: hash(i + 4) * 6.28, y: 96 + (hash(i + 8) - .5) * 20 });
-}
-const galaxies = [];
-for (let i = 0; i < 5; i++) {
+function makeBlackHole(scale, diskColors, jetColor, seed) {
   const g = new THREE.Group();
-  g.position.set(-84 + i * 42, 168 + hash(i * 3) * 30, -235 - hash(i) * 26);
-  g.rotation.set(1 + hash(i) * .5, 0, hash(i + 2) * 3);
-  g.add(spiral(1500, 14 + hash(i) * 7, 2, [[1, .85, .6], [.8, .65, 1], [.5, .7, 1]], 0.38));
-  halo(1.1, 0.95, 1.4, 26, g, V(0, 0, 0));
-  scene.add(g); galaxies.push(g);
+  const horizon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 40, 28),
+    new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  g.add(horizon);
+  const photon = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.16, 12, 90),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.75, 0.75), fog: false }));
+  photon.rotation.x = Math.PI / 2 - 0.32; g.add(photon);
+  const photon2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.07, 10, 90),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.15, 0.9), fog: false, transparent: true, opacity: 0.8 }));
+  photon2.rotation.x = Math.PI / 2 + 0.55; g.add(photon2);
+  const disk = new THREE.Group(); disk.rotation.x = 0.32; g.add(disk);
+  const diskPts = spiralPts(6500, 3.5, 11.5, 3, diskColors, 0.34, seed);
+  disk.add(diskPts);
+  const diskRing = new THREE.Mesh(new THREE.TorusGeometry(6.4, 1.5, 10, 80),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 0.62, 0.24), transparent: true, opacity: 0.16,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  diskRing.rotation.x = Math.PI / 2; diskRing.scale.z = 0.16; disk.add(diskRing);
+  const jets = new THREE.Group(); jets.rotation.z = 0.32; g.add(jets);
+  for (const dir of [1, -1]) {
+    const jet = new THREE.Mesh(new THREE.ConeGeometry(1.15, 30, 20, 1, true),
+      new THREE.MeshBasicMaterial({ color: jetColor, transparent: true, opacity: 0.30,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    jet.position.y = dir * 16.5; if (dir < 0) jet.rotation.x = Math.PI; jets.add(jet);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.38, 30, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.9, 2.4), transparent: true, opacity: 0.55,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    core.position.y = dir * 16.5; if (dir < 0) core.rotation.x = Math.PI; jets.add(core);
+  }
+  halo(1.5, 0.95, 0.45, 17, g, V(0, 0, 0));
+  g.scale.setScalar(scale);
+  scene.add(g);
+  return { g, disk, diskPts, jets, photon, photon2 };
+}
+const bhA = makeBlackHole(1.12, [[2.2, 1.5, 0.7], [1.9, 1.0, 0.38], [1.2, 0.55, 0.5], [0.55, 0.4, 0.95]], new THREE.Color(0.35, 0.75, 1.6), 101);
+const bhB = makeBlackHole(0.96, [[2.0, 1.35, 0.85], [1.7, 0.85, 0.55], [1.0, 0.5, 0.8], [0.45, 0.45, 1.05]], new THREE.Color(0.85, 0.5, 1.7), 307);
+
+// host-galaxy star streams swirling around each hole + tidal bridge between them
+function galaxyStream(seed, colors) {
+  const p = spiralPts(4200, 9, 34, 2, colors, 0.42, seed, 0.16);
+  p.rotation.x = 0.5; scene.add(p); return p;
+}
+const galA = galaxyStream(503, [[1.15, 0.9, 0.6], [0.9, 0.7, 0.75], [0.55, 0.6, 1.0]]);
+const galB = galaxyStream(701, [[1.05, 0.82, 0.72], [0.85, 0.62, 0.9], [0.5, 0.55, 1.05]]);
+const bridge = pts(2600, 0.36, true); scene.add(bridge);
+const bridgeSeed = [];
+for (let i = 0; i < 2600; i++) bridgeSeed.push([hash(i * 3 + 9), (hash(i * 3 + 10) - 0.5), (hash(i * 3 + 11) - 0.5), hash(i * 7 + 9)]);
+
+// gravitational-wave ripple rings from the pair's centre
+const gwRings = [];
+for (let i = 0; i < 7; i++) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 8, 110),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 1.5, 1.9), transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  ring.rotation.x = Math.PI / 2 - 0.42; scene.add(ring); gwRings.push(ring);
 }
 
-// ---------- lights (kit rig) ----------
-const moon = new THREE.DirectionalLight(new THREE.Color(0.62, 0.74, 1.0), 2.6); scene.add(moon, moon.target);
-moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
-Object.assign(moon.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 160 }); moon.shadow.bias = -0.0005;
-const warmKey = new THREE.DirectionalLight(new THREE.Color(1.0, 0.6, 0.28), 1.7); scene.add(warmKey, warmKey.target);
-const rim = new THREE.DirectionalLight(new THREE.Color(0.3, 0.92, 1.0), 1.0); scene.add(rim, rim.target);
-scene.add(new THREE.HemisphereLight(new THREE.Color(0.42, 0.42, 0.95), new THREE.Color(0.05, 0.2, 0.25), 0.55));
+// ---------- custom Chandra-style X-ray telescope prop ----------
+const chandra = new THREE.Group(); scene.add(chandra);
+{
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9973f, roughness: 0.34, metalness: 0.9 });
+  const silver = new THREE.MeshStandardMaterial({ color: 0xc7d2e2, roughness: 0.3, metalness: 0.85 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x232c44, roughness: 0.55, metalness: 0.5 });
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 6.4, 24), gold); chandra.add(tube);
+  const aperture = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.9, 0.9, 24), silver); aperture.position.y = 3.6; chandra.add(aperture);
+  const eye = new THREE.Mesh(new THREE.CircleGeometry(0.78, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.5, 2.0), fog: false }));
+  eye.position.y = 4.06; eye.rotation.x = -Math.PI / 2; chandra.add(eye);
+  const bus = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.9), dark); bus.position.y = -4.0; chandra.add(bus);
+  const panelMat = new THREE.MeshStandardMaterial({ color: 0x1c3f8f, roughness: 0.25, metalness: 0.6, emissive: 0x0a1e4d, emissiveIntensity: 0.7 });
+  for (const dir of [1, -1]) {
+    const wing = new THREE.Group(); wing.position.set(dir * 1.0, -3.4, 0); wing.rotation.z = dir * 0.5; chandra.add(wing);
+    for (let i = 0; i < 3; i++) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 1.7), panelMat);
+      panel.position.x = dir * (1.4 + i * 2.65); wing.add(panel);
+    }
+  }
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(1.25, 22, 10, 0, Math.PI * 2, 0, Math.PI / 3.1),
+    new THREE.MeshStandardMaterial({ color: 0xdbe5f2, roughness: 0.35, metalness: 0.6, side: THREE.DoubleSide }));
+  dish.position.set(0, -5.4, 0.8); dish.rotation.x = 2.7; chandra.add(dish);
+  halo(0.7, 1.2, 1.7, 5.5, chandra, V(0, 4.1, 0));
+  chandra.rotation.set(0.9, 0.4, -0.7);
+}
 
-// ---------- camera rail: ship -> lighthouse -> telescope -> globe -> core -> nebula -> planets -> galaxies -> home ----------
-const camera = new THREE.PerspectiveCamera(52, W / H, 0.05, 1200);
+// ---------- lights ----------
+const key = new THREE.DirectionalLight(new THREE.Color(1.0, 0.82, 0.6), 2.4); scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(new THREE.Color(0.35, 0.75, 1.2), 1.5); scene.add(rim, rim.target);
+scene.add(new THREE.HemisphereLight(new THREE.Color(0.4, 0.36, 0.85), new THREE.Color(0.08, 0.04, 0.14), 0.7));
+const glowA = new THREE.PointLight(0xff9a3c, 900, 130, 2); scene.add(glowA);
+const glowB = new THREE.PointLight(0xb478ff, 800, 130, 2); scene.add(glowB);
+
+// ---------- fast camera rail (keys every 2-3.5 s) ----------
+const camera = new THREE.PerspectiveCamera(52, W / H, 0.05, 1400);
+const A0 = V(-15, 1, -42), B0 = V(15, 4, -48), MID = V(0, 2.5, -45);
 const KEYS = [
-  [0.0, V(16, 13.5, 14), V(-1, 13.5, -8)],
-  [4.6, V(11, 15, 4), V(-1.5, 14, -14)],
-  [7.4, V(5, 19, -2), V(2, 24, -30)],
-  [12.0, V(1.5, 13, -6), V(7, 27, -34)],
-  [16.6, V(13.5, 22, -18), V(7, 27, -34)],
-  [20.2, V(6, 44, -34), V(0, 92, -76)],
-  [23.6, V(-20, 82, -40), V(0, 96, -78)],
-  [27.2, V(-4, 116, -96), V(2, 142, -168)],
-  [31.0, V(-20, 118, -104), V(-46, 112, -150)],
-  [35.0, V(-30, 104, -42), V(0, 96, -78)],
-  [39.0, V(26, 126, -38), V(-4, 172, -235)],
-  [43.0, V(10, 72, -30), V(4, 60, -60)],
-  [47.0, V(-13, 20, 6), V(0, 13, -12)],
-  [total, V(17, 15.5, 16), V(-1, 13.5, -10)],
+  [0.0, V(-7.5, 4.5, -24), A0],                       // HOOK: already close on hole A
+  [2.6, V(6, 7, -26), B0],                            // whip across to twin B
+  [5.2, V(0, 10, -2), MID],                           // pull back: both monsters, 570 numeral
+  [8.2, V(-20, -3, -26), A0],                         // dive under A's disk
+  [11.0, V(16, 13, -14), MID],                        // orbit wide, 5M numeral
+  [13.8, V(-4, -9, -8), V(2, 4, -44)],                // Chandra foreground pass
+  [16.6, V(23, 2, -30), B0],                          // close on B, 2B numeral
+  [19.6, V(-26, 16, -8), MID],                        // galaxy streams wide
+  [22.6, V(24, -10, -12), MID],                       // opposite orbit, circling kings
+  [25.4, V(0, 6, -16), MID],                          // merger preview, GW rings ignite
+  [28.4, V(-9, 1, -28), MID],                         // dive toward centre
+  [31.2, V(12, 14, -4), MID],                         // pull back ringing space
+  [34.2, V(0, 8, 6), MID],                            // ending wide, stamp
+  [total, V(0, 10, 13), MID],
 ];
-const rig = makeRig(camera, KEYS, total);
+const rig = makeRig(camera, KEYS, total, { bankAmount: 0.13 });
 
 // ---------- overlay ----------
 const A = {};
@@ -152,50 +163,71 @@ await loadFonts();
 const captions = O.makeCaptions(WORDS, { keywords: CFG.keywords || [], y: 300 });
 function overlay(t) {
   O.clear();
-  O.numeral(A.lantern, Math.round(300 * easeInOut(seg(t, 1.0, 2.4))) + 'M', 'STARS IN ONE PHOTO', 1.0, 4.5, t, 60, -300);
-  O.chip(A.home, 'FIRST IMAGES', { sub: '7 DECEMBER 2026', dx: 190, dy: -110, a0: 5.0, a1: 7.3 }, t);
-  O.chip(A.sat, 'ROMAN TELESCOPE', { sub: '1 MILLION MILES AWAY', dx: -215, dy: -150, a0: 12.9, a1: 16.9 }, t);
-  O.chip(A.sat, '100× HUBBLE', { sub: 'WIDER FIELD OF VIEW', dx: 205, dy: -130, a0: 17.3, a1: 20.3 }, t);
-  O.numeral(A.globe, Math.round(10 * easeInOut(seg(t, 20.9, 22.2))) + 'B', 'PIXELS IN ONE MOSAIC', 20.9, 24.1, t, 0, -330);
-  O.numeral(A.core, Math.round(300 * easeInOut(seg(t, 24.4, 25.8))) + 'M', 'SUNS IN THE GALACTIC HEART', 24.4, 27.2, t, 0, 330);
-  O.chip(A.nebula, 'CARINA NEBULA', { sub: '2.5 MILLION STARS', dx: 215, dy: -110, a0: 31.7, a1: 34.7 }, t);
-  O.numeral(A.globe, Math.round(100 * easeInOut(seg(t, 35.1, 36.5))) + ',000', 'NEW PLANETS TO HUNT', 35.1, 38.6, t, -110, 340);
-  O.chip(A.galaxy, 'DARK ENERGY', { sub: 'STRETCHING THE UNIVERSE', dx: -205, dy: -120, a0: 39.2, a1: 42.9 }, t);
-  O.stamp('A WIDER EYE', W / 2, 1400, 46.9, total - 0.4, t);
+  O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.4 }, t);
+  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 5.7, 7.0))) + '', 'LIGHT-YEARS APART', 5.7, 9.6, t, 0, 330);
+  O.numeral(A.a, Math.round(5 * easeInOut(seg(t, 11.9, 12.7))) + 'M', 'SUNS EACH', 11.9, 14.3, t, 60, -320);
+  O.chip(A.tel, 'CHANDRA X-RAY', { sub: 'SAW THEM FIRST', dx: 170, dy: -150, a0: 13.6, a1: 16.4 }, t);
+  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 15.1, 15.9))) + 'B', 'YEARS OLD UNIVERSE', 15.1, 17.9, t, -60, 320);
+  O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 20.9, a1: 24.3 }, t);
+  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: 360, a0: 26.4, a1: 30.2 }, t);
+  O.stamp('A COSMIC CRASH', W / 2, 1400, 34.6, total - 0.3, t);
   captions(t);
   O.ovTex.needsUpdate = true;
 }
 
-// ---------- pose ----------
+// ---------- pose: pure function of t ----------
 function pose(t) {
-  oceanP.update(t); shipP.update(t); lighthouse.update(t); clouds.update(t);
-  const space = seg(t, 18, 26) * (1 - seg(t, 43, 49));
-  sat.update(t, { jam: false, on: t > 12.5 && t < 20.5, satOn: true });
-  sky.update(t, { spin: 0.004 * t, space, trail: 0, starOp: 0.6 + 0.4 * smooth(seg(t, 0.5, 2)) });
-  mosaic.rotation.y = Math.sin(t * .12) * .16; mosaic.rotation.x = Math.sin(t * .09) * .07;
-  core.rotation.z = t * 0.02;
-  nebula.rotation.z = Math.sin(t * 0.08) * 0.05;
-  for (const p of planets) {
-    const a = p.phase + t * p.speed;
-    p.g.position.set(Math.cos(a) * p.orbit, p.y + Math.sin(t * .4 + p.phase) * 2.2, -78 + Math.sin(a) * p.orbit * .55);
-    p.g.rotation.y = t * .4;
+  const orbit = 0.16 + t * 0.021;                       // slow circling, visibly closing in
+  const sep = lerp(30, 21, smooth(seg(t, 0, total)));   // falling toward each other
+  const cx = 0, cy = 2.5, cz = -45;
+  const ax = cx - Math.cos(orbit) * sep / 2, az = cz + Math.sin(orbit) * sep * 0.32;
+  const bx = cx + Math.cos(orbit) * sep / 2, bz = cz - Math.sin(orbit) * sep * 0.32;
+  bhA.g.position.set(ax, cy - 1.2 + Math.sin(t * 0.5) * 0.5, az);
+  bhB.g.position.set(bx, cy + 1.6 + Math.cos(t * 0.44) * 0.5, bz);
+  bhA.disk.rotation.z = t * 0.55; bhB.disk.rotation.z = -t * 0.48;
+  bhA.jets.rotation.y = t * 0.3; bhB.jets.rotation.y = -t * 0.26;
+  const pulse = 1 + Math.sin(t * 2.6) * 0.035;
+  bhA.photon.scale.setScalar(pulse); bhB.photon.scale.setScalar(2 - pulse);
+  galA.position.copy(bhA.g.position); galA.rotation.z = t * 0.07;
+  galB.position.copy(bhB.g.position); galB.rotation.z = -t * 0.06;
+  // tidal bridge of stars stretched between the twins
+  const bp = bridge.geometry.attributes.position, bc = bridge.geometry.attributes.color;
+  for (let i = 0; i < bridgeSeed.length; i++) {
+    const [k, oy, oz, tw] = bridgeSeed[i];
+    const sag = Math.sin(k * Math.PI) * 3.2;
+    bp.setXYZ(i,
+      lerp(ax, bx, k) + oy * (2 + sag),
+      lerp(bhA.g.position.y, bhB.g.position.y, k) + oy * 5 - sag * 0.4 + Math.sin(t * 1.4 + tw * 9) * 0.35,
+      lerp(az, bz, k) + oz * (2 + sag));
+    const b = 0.35 + tw * 0.75;
+    bc.setXYZ(i, b, b * 0.82, b * 1.05);
   }
-  for (let i = 0; i < galaxies.length; i++) galaxies[i].rotation.z = t * .015 * (i % 2 ? 1 : -1);
+  bp.needsUpdate = true; bc.needsUpdate = true;
+  // gravitational-wave rings: faint early, strong from the merger line (25.2 s)
+  const gwPower = 0.25 + 0.75 * smooth(seg(t, 24.8, 27.5));
+  for (let i = 0; i < gwRings.length; i++) {
+    const ph = (t * 0.16 + i / gwRings.length) % 1;
+    const ring = gwRings[i];
+    ring.position.set(cx, cy, cz);
+    ring.scale.setScalar(4 + ph * 52);
+    ring.material.opacity = (1 - ph) * 0.5 * gwPower;
+  }
+  // Chandra drifts through the foreground mid-film
+  const telK = smooth(seg(t, 10.5, 19));
+  chandra.position.set(lerp(-13, 9, telK), lerp(-11, -7.5, telK) + Math.sin(t * 0.7) * 0.4, lerp(-16, -20, telK));
+  chandra.rotation.y = 0.4 + t * 0.05;
+  starsFar.rotation.y = t * 0.0022; starsNear.rotation.y = -t * 0.0035;
+  glowA.position.copy(bhA.g.position); glowB.position.copy(bhB.g.position);
   scene.updateMatrixWorld(true);
-  A.lantern = V(-1.6, 16.5, -4.6);
-  A.home = V(0, 15, -8);
-  A.sat = sat.sat.getWorldPosition(V());
-  A.globe = GLOBE_C.clone(); A.core = core.position.clone();
-  A.nebula = nebula.position.clone(); A.galaxy = V(0, 176, -245);
+  A.a = bhA.g.position.clone(); A.b = bhB.g.position.clone();
+  A.mid = V(cx, cy, cz); A.tel = chandra.position.clone().add(V(0, 3, 0));
 }
-function shoot(t, k = 0, n = 1) { rig.shoot(t, k, n, [sky.follow]); }
+function shoot(t, k = 0, n = 1) { rig.shoot(t, k, n); }
 function lights() {
-  const focus = camera.position.clone().add(V(0, 0, -18));
-  moon.position.copy(focus).add(V(-26, 44, 20)); moon.target.position.copy(focus);
-  warmKey.position.copy(focus).add(V(20, 12, 24)); warmKey.target.position.copy(focus);
-  const away = focus.clone().sub(camera.position).setY(0).normalize();
-  rim.position.copy(focus).addScaledVector(away, 40).add(V(0, 18, 0)); rim.target.position.copy(focus);
+  const focus = camera.position.clone().add(V(0, 0, -20));
+  key.position.copy(focus).add(V(-24, 36, 26)); key.target.position.copy(focus);
+  rim.position.copy(focus).add(V(30, 14, -30)); rim.target.position.copy(focus);
 }
-const renderAt = makePost(O.ovTex)(camera, { pose, shoot, lights, overlay });
+const renderAt = makePost(O.ovTex, { bloomStrength: 0.42, bloomRadius: 0.5, bloomThreshold: 0.85 })(camera, { pose, shoot, lights, overlay });
 window.renderAt = renderAt; window.total = total;
 export { renderAt };

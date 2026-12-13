@@ -1,51 +1,69 @@
 {
  "voice": {
-  "file": "public/audio/roman.mp3",
-  "at": 0,
+  "file": "public/audio/blackhole.mp3",
+  "at": 0.4,
   "gain_db": 0
  },
  "sfx": [
   {
    "name": "ding",
-   "at": 1.0,
-   "gain_db": -16,
-   "why": "300M numeral"
+   "at": 0.9,
+   "gain_db": -18,
+   "why": "opening chip"
   },
   {
    "name": "whoosh",
-   "at": 7.2,
-   "gain_db": -17,
-   "why": "fly to telescope"
-  },
-  {
-   "name": "whoosh",
-   "at": 19.8,
-   "gain_db": -17,
-   "why": "fly to globe"
-  },
-  {
-   "name": "swell",
-   "at": 24.4,
-   "gain_db": -16,
-   "why": "galactic core"
-  },
-  {
-   "name": "whoosh",
-   "at": 30.6,
-   "gain_db": -17,
-   "why": "nebula"
+   "at": 4.8,
+   "gain_db": -24,
+   "why": "whip to wide, quiet"
   },
   {
    "name": "ding",
-   "at": 35.1,
+   "at": 5.7,
+   "gain_db": -18,
+   "why": "570 numeral"
+  },
+  {
+   "name": "ding",
+   "at": 11.9,
+   "gain_db": -18,
+   "why": "5M numeral"
+  },
+  {
+   "name": "click",
+   "at": 13.6,
+   "gain_db": -20,
+   "why": "Chandra chip"
+  },
+  {
+   "name": "ding",
+   "at": 15.1,
+   "gain_db": -18,
+   "why": "2B numeral"
+  },
+  {
+   "name": "whoosh",
+   "at": 20.5,
+   "gain_db": -24,
+   "why": "galaxy crash whip, quiet"
+  },
+  {
+   "name": "rumble",
+   "at": 25.2,
    "gain_db": -16,
-   "why": "planets numeral"
+   "why": "merger gravitational waves"
+  },
+  {
+   "name": "whoosh",
+   "at": 30.8,
+   "gain_db": -24,
+   "why": "pull back ending, quiet"
   },
   {
    "name": "swell",
-   "at": 46.9,
-   "gain_db": -15,
-   "why": "ending stamp"
+   "at": 34.6,
+   "gain_db": -17,
+   "why": "stamp"
   }
  ]
 }
