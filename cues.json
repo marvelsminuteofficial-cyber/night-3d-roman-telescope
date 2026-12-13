@@ -6,6 +6,12 @@
  },
  "sfx": [
   {
+   "name": "sub-bass-ambience",
+   "at": 0,
+   "gain_db": -30,
+   "why": "restrained bed"
+  },
+  {
    "name": "ding",
    "at": 0.9,
    "gain_db": -18,
@@ -19,25 +25,25 @@
   },
   {
    "name": "ding",
-   "at": 6.05,
+   "at": 7.0,
    "gain_db": -18,
    "why": "570 numeral"
   },
   {
    "name": "ding",
-   "at": 12.3,
+   "at": 13.35,
    "gain_db": -18,
    "why": "10M+ numeral"
   },
   {
    "name": "click",
-   "at": 14.1,
+   "at": 14.95,
    "gain_db": -20,
    "why": "Chandra chip"
   },
   {
    "name": "ding",
-   "at": 15.6,
+   "at": 16.95,
    "gain_db": -18,
    "why": "2B numeral"
   },

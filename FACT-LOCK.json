@@ -1,0 +1,23 @@
+{
+  "episode": "Twin supermassive black holes — MG B2016+112",
+  "locked": "2026-12-13",
+  "sources": [
+    "NASA Chandra X-ray Observatory announcement, 9 Dec 2026",
+    "Harvard Center for Astrophysics (CfA) release, Dec 2026",
+    "VLT/MUSE analysis (Sisk-Reynes et al.), Astrophysical Journal / ApJ Letters, Dec 2026"
+  ],
+  "claims": [
+    {"id": "count", "claim": "Two supermassive black holes", "narration": "Two supermassive black holes", "overlay": "MG B2016+112 / TWIN BLACK HOLES FOUND", "match": "verbatim"},
+    {"id": "separation", "claim": "570 light-years apart (175 pc projected separation)", "narration": "only five hundred seventy light-years apart", "overlay": "570 LIGHT-YEARS APART", "match": "verbatim"},
+    {"id": "record", "claim": "Smallest separation of any confirmed pair at that distance / in the young universe", "narration": "the closest pair ever seen this far away", "overlay": null, "match": "qualified paraphrase; 'this far away' carries the distance qualifier"},
+    {"id": "mass", "claim": "Each at least 10 million times the mass of the Sun (MUSE lower limit)", "narration": "Each monster weighs at least ten million suns", "overlay": "10M+ SUNS EACH", "match": "verbatim; '+' encodes 'at least'"},
+    {"id": "epoch", "claim": "Seen as they were when the universe was about 2 billion years old (z=3.273)", "narration": "Their light left when the universe was only two billion years old", "overlay": "2B YEARS OLD UNIVERSE", "match": "verbatim"},
+    {"id": "light_travel", "claim": "Light travelled about 11.8 billion years to reach Earth", "narration": "a cosmic crash twelve billion years in the making", "overlay": null, "match": "ROUNDING DOCUMENTED: 'twelve billion' is 11.8B rounded to nearest billion; poetic 'in the making' framing, no conflicting on-screen number"},
+    {"id": "system", "claim": "System name MG B2016+112", "narration": null, "overlay": "MG B2016+112", "match": "verbatim"},
+    {"id": "instrument", "claim": "Confirmed with NASA Chandra X-ray Observatory + VLT MUSE; Chandra data gave definitive proof of two growing SMBHs", "narration": null, "overlay": "CHANDRA X-RAY / CONFIRMED THE PAIR", "match": "verbatim; earlier sub 'SAW THEM FIRST' removed as unverified"},
+    {"id": "origin", "claim": "Likely each was the central black hole of its own galaxy; the galaxies collided and merged", "narration": "They were once kings of two separate galaxies. Then those galaxies crashed", "overlay": "TWO GALAXIES CRASHED / THE KINGS NOW CIRCLE", "match": "metaphor over sourced claim"},
+    {"id": "merger", "claim": "Pair is in close proximity and may eventually merge; not yet a bound binary, merger is prospective", "narration": "falling toward each other, and nothing can stop them ... circling for a final merger. When they collide, space itself will ring like a bell, sending gravitational waves", "overlay": "GRAVITATIONAL WAVES / SPACE WILL RING; stamp A COSMIC CRASH", "match": "NARRATIVE FRAMING DOCUMENTED: future merger presented as story trajectory; no date or certainty number claimed on screen"},
+    {"id": "announcement_date", "claim": "Announced 9 Dec 2026", "narration": "Astronomers just found them", "overlay": null, "match": "'just' = within days of lock date; no unverified date shown"}
+  ],
+  "gate": "PASS if narration, numerals and chips match the strings above; any change requires re-lock before render."
+}

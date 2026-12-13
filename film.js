@@ -95,37 +95,10 @@ for (let i = 0; i < 2600; i++) bridgeSeed.push([hash(i * 3 + 9), (hash(i * 3 + 1
 // gravitational-wave ripple rings from the pair's centre
 const gwRings = [];
 for (let i = 0; i < 7; i++) {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 8, 110),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 1.5, 1.9), transparent: true, opacity: 0,
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 8, 110),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.85, 1.05), transparent: true, opacity: 0,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   ring.rotation.x = Math.PI / 2 - 0.42; scene.add(ring); gwRings.push(ring);
-}
-
-// ---------- custom Chandra-style X-ray telescope prop ----------
-const chandra = new THREE.Group(); scene.add(chandra);
-{
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc9973f, roughness: 0.34, metalness: 0.9 });
-  const silver = new THREE.MeshStandardMaterial({ color: 0xc7d2e2, roughness: 0.3, metalness: 0.85 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x232c44, roughness: 0.55, metalness: 0.5 });
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 6.4, 24), gold); chandra.add(tube);
-  const aperture = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.9, 0.9, 24), silver); aperture.position.y = 3.6; chandra.add(aperture);
-  const eye = new THREE.Mesh(new THREE.CircleGeometry(0.78, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.5, 2.0), fog: false }));
-  eye.position.y = 4.06; eye.rotation.x = -Math.PI / 2; chandra.add(eye);
-  const bus = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.9), dark); bus.position.y = -4.0; chandra.add(bus);
-  const panelMat = new THREE.MeshStandardMaterial({ color: 0x1c3f8f, roughness: 0.25, metalness: 0.6, emissive: 0x0a1e4d, emissiveIntensity: 0.7 });
-  for (const dir of [1, -1]) {
-    const wing = new THREE.Group(); wing.position.set(dir * 1.0, -3.4, 0); wing.rotation.z = dir * 0.5; chandra.add(wing);
-    for (let i = 0; i < 3; i++) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 1.7), panelMat);
-      panel.position.x = dir * (1.4 + i * 2.65); wing.add(panel);
-    }
-  }
-  const dish = new THREE.Mesh(new THREE.SphereGeometry(1.25, 22, 10, 0, Math.PI * 2, 0, Math.PI / 3.1),
-    new THREE.MeshStandardMaterial({ color: 0xdbe5f2, roughness: 0.35, metalness: 0.6, side: THREE.DoubleSide }));
-  dish.position.set(0, -5.4, 0.8); dish.rotation.x = 2.7; chandra.add(dish);
-  halo(0.3, 0.55, 0.8, 5.5, chandra, V(0, 4.1, 0));
-  chandra.rotation.set(0.9, 0.4, -0.7);
 }
 
 // ---------- lights ----------
@@ -144,7 +117,7 @@ const KEYS = [
   [5.2, V(0, 10, -2), MID],                           // pull back: both monsters, 570 numeral
   [8.2, V(-20, -3, -26), A0],                         // dive under A's disk
   [11.4, V(16, 13, -14), MID],                        // orbit wide, 10M+ numeral
-  [14.2, V(-4, -9, -8), V(2, 4, -44)],                // Chandra foreground pass
+  [14.2, V(-4, -9, -8), V(2, 4, -44)],                // low reveal under the pair
   [17.1, V(23, 2, -30), B0],                          // close on B, 2B numeral
   [20.1, V(-26, 16, -8), MID],                        // galaxy streams wide
   [23.1, V(24, -10, -12), MID],                       // opposite orbit, circling kings
@@ -154,23 +127,23 @@ const KEYS = [
   [35.1, V(0, 8, 6), MID],                            // ending wide, stamp
   [total, V(0, 10, 13), MID],
 ];
-const rig = makeRig(camera, KEYS, total, { bankAmount: 0.13 });
+const rig = makeRig(camera, KEYS, total, { bankAmount: 0.08 });
 
 // ---------- overlay ----------
 const A = {};
 const O = makeOverlay(camera);
 await loadFonts();
-const captions = O.makeCaptions(WORDS, { keywords: CFG.keywords || [], y: 300 });
+const captions = O.makeCaptions(WORDS, { keywords: CFG.keywords || [], y: 1360, size: 60 }) // centre-lower safe zone, backing in overlay;
 function overlay(t) {
   O.clear();
   O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.6 }, t);
-  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 6.05, 7.35))) + '', 'LIGHT-YEARS APART', 6.05, 9.95, t, 0, 330);
-  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 12.3, 13.1))) + 'M' + (t > 13.1 ? '+' : ''), 'SUNS EACH', 12.3, 14.7, t, 60, -320);
-  O.chip(A.tel, 'CHANDRA X-RAY', { sub: 'SAW THEM FIRST', dx: 170, dy: -150, a0: 14.1, a1: 16.9 }, t);
-  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 15.6, 16.4))) + 'B', 'YEARS OLD UNIVERSE', 15.6, 18.4, t, -60, 320);
+  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 7.0, 8.1))) + '', 'LIGHT-YEARS APART', 7.0, 10.9, t, 0, 300);
+  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 13.35, 14.05))) + 'M' + (t > 14.05 ? '+' : ''), 'SUNS EACH', 13.35, 14.85, t, 60, -320);
+  O.chip(A.mid, 'CHANDRA X-RAY', { sub: 'CONFIRMED THE PAIR', dx: 0, dy: -360, a0: 14.95, a1: 16.8 }, t);
+  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 16.95, 17.6))) + 'B', 'YEARS OLD UNIVERSE', 16.95, 19.6, t, -60, 300);
   O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 21.5, a1: 24.9 }, t);
-  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: 360, a0: 27.0, a1: 30.8 }, t);
-  O.stamp('A COSMIC CRASH', W / 2, 1400, 35.4, total - 0.3, t);
+  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: -360, a0: 27.0, a1: 30.8 }, t);
+  O.stamp('A COSMIC CRASH', W / 2, 1120, 35.4, total - 0.3, t); // above caption safe zone
   captions(t);
   O.ovTex.needsUpdate = true;
 }
@@ -184,12 +157,12 @@ function pose(t) {
   const bx = cx + Math.cos(orbit) * sep / 2, bz = cz - Math.sin(orbit) * sep * 0.32;
   bhA.g.position.set(ax, cy - 1.2 + Math.sin(t * 0.5) * 0.5, az);
   bhB.g.position.set(bx, cy + 1.6 + Math.cos(t * 0.44) * 0.5, bz);
-  bhA.disk.rotation.z = t * 0.55; bhB.disk.rotation.z = -t * 0.48;
-  bhA.jets.rotation.y = t * 0.3; bhB.jets.rotation.y = -t * 0.26;
+  bhA.disk.rotation.z = t * 0.32; bhB.disk.rotation.z = -t * 0.28;
+  bhA.jets.rotation.y = t * 0.14; bhB.jets.rotation.y = -t * 0.12;
   const pulse = 1 + Math.sin(t * 2.6) * 0.035;
   bhA.photon.scale.setScalar(pulse); bhB.photon.scale.setScalar(2 - pulse);
-  galA.position.copy(bhA.g.position); galA.rotation.z = t * 0.07;
-  galB.position.copy(bhB.g.position); galB.rotation.z = -t * 0.06;
+  galA.position.copy(bhA.g.position); galA.rotation.z = t * 0.04;
+  galB.position.copy(bhB.g.position); galB.rotation.z = -t * 0.035;
   // tidal bridge of stars stretched between the twins
   const bp = bridge.geometry.attributes.position, bc = bridge.geometry.attributes.color;
   for (let i = 0; i < bridgeSeed.length; i++) {
@@ -204,23 +177,19 @@ function pose(t) {
   }
   bp.needsUpdate = true; bc.needsUpdate = true;
   // gravitational-wave rings: faint early, strong from the merger line (25.7 s)
-  const gwPower = 0.25 + 0.75 * smooth(seg(t, 25.4, 28.1));
+  const gwPower = 0.12 + 0.88 * smooth(seg(t, 25.4, 28.1));
   for (let i = 0; i < gwRings.length; i++) {
     const ph = (t * 0.16 + i / gwRings.length) % 1;
     const ring = gwRings[i];
     ring.position.set(cx, cy, cz);
     ring.scale.setScalar(4 + ph * 52);
-    ring.material.opacity = (1 - ph) * 0.5 * gwPower;
+    ring.material.opacity = (1 - ph) * 0.22 * gwPower;
   }
-  // Chandra drifts through the foreground mid-film
-  const telK = smooth(seg(t, 10.5, 19));
-  chandra.position.set(lerp(-13, 9, telK), lerp(-11, -7.5, telK) + Math.sin(t * 0.7) * 0.4, lerp(-16, -20, telK));
-  chandra.rotation.y = 0.4 + t * 0.05;
   starsFar.rotation.y = t * 0.0022; starsNear.rotation.y = -t * 0.0035;
   glowA.position.copy(bhA.g.position); glowB.position.copy(bhB.g.position);
   scene.updateMatrixWorld(true);
   A.a = bhA.g.position.clone(); A.b = bhB.g.position.clone();
-  A.mid = V(cx, cy, cz); A.tel = chandra.position.clone().add(V(0, 3, 0));
+  A.mid = V(cx, cy, cz);
 }
 function shoot(t, k = 0, n = 1) { rig.shoot(t, k, n); }
 function lights() {
