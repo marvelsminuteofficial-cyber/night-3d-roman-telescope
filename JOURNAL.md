@@ -15,3 +15,6 @@
 - [x] Audio: 3 quiet whooshes, sub-bass ambience, rumble at merger, transients on reveals; -14.48 LUFS, -2.13 dBTP.
 - [x] 38.96s, camera keys every 2.6-3.2s push/orbit/reveal, moderated spin, payoff stamp ending.
 - [ ] Stills contact sheet inspected (pending re-render) — upload-ready only after this passes.
+
+## v3 final contact sheet (run #15)
+Gate FAIL: 10M+ numeral clipped at left edge during count-up (anchor near edge, dx too small). Fix dx 60->320, re-stills, re-final. Not upload-ready until fixed sheet passes.

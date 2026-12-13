@@ -138,7 +138,7 @@ function overlay(t) {
   O.clear();
   O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.6 }, t);
   O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 7.0, 8.1))) + '', 'LIGHT-YEARS APART', 7.0, 10.9, t, 0, 300);
-  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 13.35, 14.05))) + 'M' + (t > 14.05 ? '+' : ''), 'SUNS EACH', 13.35, 14.85, t, 60, -320);
+  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 13.35, 14.05))) + 'M' + (t > 14.05 ? '+' : ''), 'SUNS EACH', 13.35, 14.85, t, 320, -320);
   O.chip(A.mid, 'CHANDRA X-RAY', { sub: 'CONFIRMED THE PAIR', dx: 0, dy: -360, a0: 14.95, a1: 16.8 }, t);
   O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 16.95, 17.6))) + 'B', 'YEARS OLD UNIVERSE', 16.95, 19.6, t, -60, 300);
   O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 21.5, a1: 24.9 }, t);
