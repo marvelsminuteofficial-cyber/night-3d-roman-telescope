@@ -14,8 +14,8 @@ export const total = WORDS[WORDS.length - 1][1] + 3.4;
 // ---------- world: sea, ship, lighthouse, sky, telescope satellite, globe ----------
 const sea = new THREE.Group(); scene.add(sea);
 const oceanP = buildOcean(sea);
-const shipP = buildShip(sea);
-const lighthouse = buildLighthouse(sea, V(-4, 0, -62));
+const shipP = buildShip(sea); shipP.ship.visible = false;
+const lighthouse = buildLighthouse(sea, V(-4, 0, -62)); lighthouse.home.visible = false;
 const clouds = buildClouds(scene);
 const sky = buildSky();
 const LAT = 34 * D2R, qSea = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, Math.sin(LAT), -Math.cos(LAT)));
@@ -24,7 +24,50 @@ const sat = buildSatellite(sea, V(7, 27, -34), V(0, 6.8, -0.6));
 sat.satBody.scale.setScalar(2.6);
 const GLOBE_C = V(0, 96, -78);
 const globeP = buildGlobe(GLOBE_C, 14);
-for (const [lat, lon] of [[28, -82], [51, 0], [35, 139], [-33, 151], [19, 73], [64, -21]]) globeP.pin(lat, lon);
+globeP.globeRoot.visible = false;
+
+
+// ---------- v2 custom world: mountaintop observatory + mosaic photo panel ----------
+const obs = new THREE.Group(); obs.position.set(0, 0, -8); scene.add(obs);
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x2c3550, roughness: .95, flatShading: true });
+const rock = new THREE.Mesh(new THREE.ConeGeometry(13, 15, 9), rockMat); rock.position.y = 3.4; obs.add(rock);
+const plateau = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 9, 1.6, 9), rockMat); plateau.position.y = 10.6; obs.add(plateau);
+const domeMat = new THREE.MeshStandardMaterial({ color: 0xd8dee8, roughness: .35, metalness: .55 });
+const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.6, 24), domeMat); domeBase.position.set(-1.6, 12.7, 0); obs.add(domeBase);
+const dome = new THREE.Mesh(new THREE.SphereGeometry(3.4, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), domeMat); dome.position.set(-1.6, 14, 0); obs.add(dome);
+const slit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, .3), new THREE.MeshStandardMaterial({ color: 0x11182c, roughness: .6 }));
+slit.position.set(-1.6, 15.2, 3.05); slit.rotation.x = -.5; obs.add(slit);
+const scope = new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, 5.4, 16),
+  new THREE.MeshStandardMaterial({ color: 0xc9a44a, roughness: .3, metalness: .8 }));
+scope.position.set(-1.6, 15.6, 1.6); scope.rotation.x = 1.0; obs.add(scope);
+halo(1.3, .9, .45, 7, obs, V(-1.6, 17.6, 3.4));
+const dishMat = new THREE.MeshStandardMaterial({ color: 0xb9c6d8, roughness: .4, metalness: .5, side: THREE.DoubleSide });
+for (const [dx, dz, sc] of [[4.6, 1.8, 1], [5.6, -2.6, .7], [-5.8, -2.2, .8]]) {
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(2.1 * sc, 22, 10, 0, Math.PI * 2, 0, Math.PI / 3.2), dishMat);
+  dish.position.set(dx, 12.6, dz); dish.rotation.x = 2.5; obs.add(dish);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 2.2, 8), rockMat);
+  mast.position.set(dx, 11.4, dz); obs.add(mast);
+}
+for (let i = 0; i < 26; i++) {
+  const a = hash(i * 3) * 6.28, r = 5.6 + hash(i * 3 + 1) * 2.2;
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffb45e }));
+  lamp.position.set(Math.cos(a) * r, 11.55, Math.sin(a) * r); obs.add(lamp);
+}
+const obsLight = new THREE.PointLight(0xff9a3c, 60, 42, 2); obsLight.position.set(0, 16, 4); obs.add(obsLight);
+// mosaic photo panel where the globe used to be: 28 glowing tiles = the Roman mosaic
+const mosaic = new THREE.Group(); mosaic.position.copy(GLOBE_C); scene.add(mosaic);
+for (let i = 0; i < 28; i++) {
+  const col = i % 7, row = Math.floor(i / 7);
+  const tile = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(.72 - hash(i * 3) * .25, .75, .16 + hash(i * 3 + 1) * .22), transparent: true, opacity: .92 }));
+  tile.position.set((col - 3) * 6.9, (1.5 - row) * 6.9, 0); mosaic.add(tile);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(tile.geometry),
+    new THREE.LineBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .55 }));
+  edge.position.copy(tile.position); mosaic.add(edge);
+}
+mosaic.add(spiral(5200, 26, 3, [[1, .85, .55], [1, .65, .4], [.7, .55, 1]], .3));
+halo(.8, .6, 1.1, 52, mosaic, V(0, 0, -4));
 
 // ---------- extra deep-sky props: galactic core, Carina nebula, planets, galaxies ----------
 function spiral(n, radius, arms, colors, size) {
@@ -85,9 +128,9 @@ scene.add(new THREE.HemisphereLight(new THREE.Color(0.42, 0.42, 0.95), new THREE
 // ---------- camera rail: ship -> lighthouse -> telescope -> globe -> core -> nebula -> planets -> galaxies -> home ----------
 const camera = new THREE.PerspectiveCamera(52, W / H, 0.05, 1200);
 const KEYS = [
-  [0.0, V(11.8, 2.6, 13.5), V(0.2, 4.2, -0.5)],
-  [4.6, V(7.2, 3.4, 9.6), V(-1.5, 5.0, -16)],
-  [7.4, V(4.6, 5.2, 6.5), V(-4, 9, -62)],
+  [0.0, V(16, 13.5, 14), V(-1, 13.5, -8)],
+  [4.6, V(11, 15, 4), V(-1.5, 14, -14)],
+  [7.4, V(5, 19, -2), V(2, 24, -30)],
   [12.0, V(1.5, 13, -6), V(7, 27, -34)],
   [16.6, V(13.5, 22, -18), V(7, 27, -34)],
   [20.2, V(6, 44, -34), V(0, 92, -76)],
@@ -97,8 +140,8 @@ const KEYS = [
   [35.0, V(-30, 104, -42), V(0, 96, -78)],
   [39.0, V(26, 126, -38), V(-4, 172, -235)],
   [43.0, V(10, 72, -30), V(4, 60, -60)],
-  [47.0, V(-9, 16, 10), V(-1, 6, -26)],
-  [total, V(13.5, 4.6, 17.5), V(-1.5, 6.5, -20)],
+  [47.0, V(-13, 20, 6), V(0, 13, -12)],
+  [total, V(17, 15.5, 16), V(-1, 13.5, -10)],
 ];
 const rig = makeRig(camera, KEYS, total);
 
@@ -129,7 +172,7 @@ function pose(t) {
   const space = seg(t, 18, 26) * (1 - seg(t, 43, 49));
   sat.update(t, { jam: false, on: t > 12.5 && t < 20.5, satOn: true });
   sky.update(t, { spin: 0.004 * t, space, trail: 0, starOp: 0.6 + 0.4 * smooth(seg(t, 0.5, 2)) });
-  globeP.globe.rotation.y = t * 0.05;
+  mosaic.rotation.y = Math.sin(t * .12) * .16; mosaic.rotation.x = Math.sin(t * .09) * .07;
   core.rotation.z = t * 0.02;
   nebula.rotation.z = Math.sin(t * 0.08) * 0.05;
   for (const p of planets) {
@@ -139,8 +182,8 @@ function pose(t) {
   }
   for (let i = 0; i < galaxies.length; i++) galaxies[i].rotation.z = t * .015 * (i % 2 ? 1 : -1);
   scene.updateMatrixWorld(true);
-  A.lantern = shipP.lanternA.g.getWorldPosition(V());
-  A.home = lighthouse.top();
+  A.lantern = V(-1.6, 16.5, -4.6);
+  A.home = V(0, 15, -8);
   A.sat = sat.sat.getWorldPosition(V());
   A.globe = GLOBE_C.clone(); A.core = core.position.clone();
   A.nebula = nebula.position.clone(); A.galaxy = V(0, 176, -245);
