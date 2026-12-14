@@ -1,6 +1,6 @@
 // G20 truce — Night 3D Explainer Style: Miami summit at night. Deep navy sky, Milky Way,
 // moon key + warm amber lanterns + cyan rim, bloom, film grade (post.js). No likenesses/logos.
-import { THREE, V, scene, halo, mat, add, boxG, rbox, cv, texOf, glow, pts, brass, envTex, deckTex, darkWoodTex, staveTex, foilTex } from './engine/core.js';
+import { THREE, V, scene, halo, mat, add, boxG, rbox, cv, texOf, glow, pts, brass, envTex, deckTex, darkWoodTex, staveTex } from './engine/core.js';
 import { W, H, clamp, lerp, seg, smooth, easeOut, easeInOut, hash } from './engine/lib.js';
 import { makeOverlay, loadFonts } from './engine/overlay.js';
 import { makeRig } from './engine/camera.js';
@@ -86,17 +86,9 @@ for(let i=0;i<26;i++){const x=-92+i*8.6+(i%2)*3,z=i%2?-34-hash(i)*6:-44-hash(i)*
  const tr=add(new THREE.CylinderGeometry(.26*s,.48*s,12*s,8),new THREE.MeshStandardMaterial({map:darkWoodTex,color:0x8a7a68,roughness:.9}),x,6*s,z);tr.rotation.z=.1-hash(i)*.2;
  for(let j=0;j<9;j++){const a=j/9*Math.PI*2,leaf=add(boxG(6*s,.15,.85*s),mat(j%2?0x075e3c:0x0a7a4a,.75),x+Math.cos(a)*2.5*s,12.2*s,z+Math.sin(a)*2.5*s);leaf.rotation.y=-a;leaf.rotation.z=.42;}
  for(let j=0;j<3;j++)add(new THREE.SphereGeometry(.42*s,10,8),mat(0x3d2812,.85),x+(j-1)*.55,11.5*s,z+.3);}
-// crowd silhouettes flanking the carpet (instanced), dark evening dress
-{const N=150,heads=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,10,8),new THREE.MeshStandardMaterial({roughness:.85}),N),
- bodies=new THREE.InstancedMesh(rbox(.95,1.5,.6,.2),new THREE.MeshStandardMaterial({roughness:.85}),N),m=new THREE.Matrix4(),col=new THREE.Color();
- const skin=[0xd8a87e,0xa86f44,0x6e4526,0xe8c49c],cloth=[0x0d1526,0x4a0f1c,0x54400f,0x1c2739,0x083f38,0x2c1245];
- for(let i=0;i<N;i++){const setX=[-60,-30,0,30,60,90][i%6],x=setX-13+hash(i*13)*26,z=3.6+hash(i*17)*2.6,s=1.05+hash(i*19)*.4;
-  m.makeScale(s,s,s);m.setPosition(x,1.55*s,z);bodies.setMatrixAt(i,m);bodies.setColorAt(i,col.setHex(cloth[i%6]));
-  m.makeScale(s,s,s);m.setPosition(x,2.62*s,z);heads.setMatrixAt(i,m);heads.setColorAt(i,col.setHex(skin[i%4]));}
- heads.castShadow=bodies.castShadow=false;scene.add(heads,bodies);}
 // --- Per-set stage: dark wood deck, steps, brass pillars topped with glowing lanterns,
 //     string lights sagging between pillars, one warm point light per set (flickers) ---
-const lanternLights=[],bulbMat=glow(1.25,0.72,0.24);
+const lanternLights=[];
 const SETX=[-60,-30,0,30,60,90];
 for(const sx of SETX){
  add(rbox(26,1.1,17,.3),new THREE.MeshStandardMaterial({map:deckTex,color:0x9a7c5c,roughness:.7}),sx,.55,-18);
@@ -105,11 +97,6 @@ for(const sx of SETX){
  for(const px of[-12.4,12.4]){add(new THREE.CylinderGeometry(.55,.7,15,12),brass(.32),sx+px,7.5,-24);
   const orb=add(new THREE.SphereGeometry(.95,16,12),glow(1.35,0.78,0.26),sx+px,15.4,-24);orb.castShadow=false;
   halo(0.38,0.20,0.07,7,scene,V(sx+px,15.4,-23.4));}
- // string lights: catenary of amber bulbs pillar-to-pillar + drops to stage corners
- for(let i=0;i<=16;i++){const k=i/16,x=sx-12.4+k*24.8,y=15.4-Math.sin(k*Math.PI)*2.6;
-  const b=add(new THREE.SphereGeometry(.3,10,8),bulbMat,x,y,-23.6);b.castShadow=false;}
- for(const px of[-12.4,12.4])for(let i=1;i<=6;i++){const k=i/6;
-  const b=add(new THREE.SphereGeometry(.26,10,8),bulbMat,sx+px*(1-k*.55),15.4-k*12.4,-24+k*14.5);b.castShadow=false;}
  const pl=new THREE.PointLight(0xff9a3c,70,55,2);pl.position.set(sx,13,-12);scene.add(pl);lanternLights.push(pl);
  halo(0.26,0.13,0.045,16,scene,V(sx,11,-16)); // warm pool of light behind each hero
 }
@@ -118,7 +105,7 @@ for(const sx of SETX){const run=add(boxG(5.4,.22,30),mat(0x5c0d1e,.85),sx,.12,-4
 function panel(x,y,z,w,h,texture,emissive=.12){return add(rbox(w,h,.45,.18),
  new THREE.MeshStandardMaterial({map:texture,roughness:.5,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:emissive}),x,y,z);}
 // SET 1 calendar hero — warm-lit cream paper, brass frame and plinth (calendar carries JANUARY 10)
-const calTex=tex(512,640,(c,w,h)=>{c.fillStyle='#fdf6e3';c.fillRect(0,0,w,h);c.fillStyle='#c81e2b';c.fillRect(0,0,w,130);c.fillStyle='#fff';c.font='900 82px Arial';c.textAlign='center';c.fillText('JANUARY',w/2,92);c.fillStyle='#101c38';c.font='900 330px Arial';c.fillText('10',w/2,455);c.fillStyle='#f59e0b';c.fillRect(55,520,w-110,42);});
+const calTex=tex(512,640,(c,w,h)=>{c.fillStyle='#fdf6e3';c.fillRect(0,0,w,h);c.fillStyle='#c81e2b';c.fillRect(0,0,w,130);c.fillStyle='#fff';c.font='900 82px Arial';c.textAlign='center';c.fillText('JANUARY',w/2,92);c.fillStyle='#101c38';c.font='900 330px Arial';c.fillText('10',w/2,455);c.fillStyle='#c81e2b';c.fillRect(55,512,w-110,7);c.fillStyle='#101c38';c.font='800 40px Arial';c.fillText('TRADE TRUCE EXPIRES',w/2,585);});
 add(rbox(16.7,20.6,.5,.2),brass(.3),-60,10.4,-18.45);
 const calendar=panel(-60,10.4,-18,15.5,19.4,calTex,.14);
 add(rbox(17,1.2,2.4,.3),new THREE.MeshStandardMaterial({map:darkWoodTex,color:0x8a6f52,roughness:.7}),-60,1.6,-17.4);
@@ -148,7 +135,7 @@ for(const x of [-8.5,8.5]){add(rbox(1.7,17,1.7,.2),mat(0x1b2740,.45,.55),x,8.5,0
  halo(0.45,0.10,0.08,7,gate,V(x,17.6,1));}
 const barrier=add(rbox(18,1.7,.7,.2),new THREE.MeshStandardMaterial({color:0xc81e2b,roughness:.45,emissive:0x5c0a12,emissiveIntensity:.25}),0,8,0,gate);barrier.rotation.z=-.18;
 for(let i=0;i<5;i++){const s=add(boxG(1.5,1.6,.8),new THREE.MeshStandardMaterial({color:0xf4ead8,roughness:.5,emissive:0x8a7a5c,emissiveIntensity:.12}),-5.6+i*2.8,8+(i-2)*-.5,.05,gate);s.rotation.z=-.18;}
-const lock=add(rbox(4.6,5.4,.8,.4),new THREE.MeshStandardMaterial({map:foilTex,color:0xf2c14e,roughness:.32,metalness:.85,envMap:envTex,envMapIntensity:.75,emissive:0x6e4a08,emissiveIntensity:.18}),0,3.4,1,gate);
+const lock=add(rbox(4.6,5.4,.8,.4),new THREE.MeshStandardMaterial({color:0xb08a2e,roughness:.48,metalness:.55,envMap:envTex,envMapIntensity:.4,emissive:0x3a2a06,emissiveIntensity:.15}),0,3.4,1,gate);
 const shackle=add(new THREE.TorusGeometry(1.7,.32,10,24,Math.PI),mat(0x5b6b85,.3,.8),0,6.1,1,gate);
 halo(0.34,0.19,0.06,10,gate,V(0,4.5,2.5));
 // SET 5 two chairs move closer (test) — velvet + brass, on a dark reflective disc with gold ring
@@ -160,7 +147,7 @@ function makeChair(color,x){const g=new THREE.Group();g.position.set(x,.5,0);cha
  add(rbox(4.9,.7,1.1,.25),brass(.3),0,9.1,-1.9,g); // brass top rail
  add(rbox(3.7,5.2,.35,.25),mat(0xf2e6cf,.85),0,5.4,-1.35,g); // cream back cushion
  add(rbox(4.6,.75,4.2,.25),mat(color,.92),0,2.35,.1,g); // seat
- add(rbox(4.0,.45,3.6,.2),new THREE.MeshStandardMaterial({map:foilTex,color:0xe8b84b,roughness:.5,metalness:.5,envMap:envTex,envMapIntensity:1.1}),0,2.9,.1,g); // gold seat cushion
+ add(rbox(4.0,.45,3.6,.2),mat(0x8a6a1f,.92),0,2.9,.1,g); // gold seat cushion
  for(const lx of[-1.9,1.9])for(const lz of[-1.6,1.7])add(new THREE.CylinderGeometry(.22,.28,2.1,10),brass(.35),lx,1.05,lz,g); // brass legs
  for(const ax of[-2.55,2.55]){add(rbox(.55,.5,3.6,.2),brass(.3),ax,4.1,.1,g);add(boxG(.45,1.6,.45),brass(.35),ax,3.1,1.6,g);} // armrests
  return g;}
@@ -174,44 +161,101 @@ add(rbox(15.6,1,7,.3),brass(.32),0,8.3,0,basket);
 for(let i=0;i<5;i++)add(boxG(.35,6.5,.2),brass(.35),-5+i*2.5,3.5,3.1,basket);
 const tags=[];
 for(let i=0;i<3;i++){const tt=tex(256,160,(c,w,h)=>{c.fillStyle=i?'#fdf6e3':'#f6b91e';c.fillRect(0,0,w,h);c.fillStyle='#101c38';c.font='900 92px Arial';c.textAlign='center';c.fillText('$',w/2,112);});
- const tag=panel(83.5+i*6.5,12.8,-15,5.8,3.6,tt,.15);tags.push(tag);
+ const tag=panel(83.5+i*6.5,12.8,-15,5.8,3.6,tt,.05);tags.push(tag);
  add(new THREE.CylinderGeometry(.09,.09,3.4,8),brass(.35),83.5+i*6.5,10.2,-15.4);}
 halo(0.28,0.16,0.06,16,scene,V(90,9,-15));
+
+// --- Overhaul beat props (3.5s cap): flipping calendar pages, exec-link diagram, shield,
+//     chair divider/washes/mini-panels, loop-echo calendar behind basket ---
+const calPages=[];
+for(let i=0;i<3;i++){const n=12-i,pt=tex(512,640,(c,w,h)=>{c.fillStyle='#fdf6e3';c.fillRect(0,0,w,h);c.fillStyle='#c81e2b';c.fillRect(0,0,w,130);c.fillStyle='#fff';c.font='900 82px Arial';c.textAlign='center';c.fillText('JANUARY',w/2,92);c.fillStyle='#101c38';c.font='900 330px Arial';c.fillText(String(n),w/2,455);});
+ const geo=new THREE.PlaneGeometry(15.5,19.4);geo.translate(0,-9.7,0);
+ const pg=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:pt,side:THREE.DoubleSide,roughness:.6,emissive:0xffffff,emissiveMap:pt,emissiveIntensity:.1}));
+ pg.position.set(-60,20.1,-17.55+i*.12);scene.add(pg);calPages.push(pg);}
+const pulseRing=add(new THREE.TorusGeometry(7.6,.22,10,64),glow(1.3,0.25,0.2),-60,10.6,-16.8);pulseRing.castShadow=false;
+function personTex(name,role,accent){return tex(384,480,(c,w,h)=>{c.fillStyle='#0a1428';c.fillRect(0,0,w,h);c.strokeStyle=accent;c.lineWidth=8;c.strokeRect(10,10,w-20,h-20);
+ c.fillStyle='#d8e6f5';c.beginPath();c.arc(w/2,150,62,0,7);c.fill();c.beginPath();c.arc(w/2,330,105,Math.PI,0);c.fill();
+ c.fillStyle='#fff';c.font='900 44px Arial';c.textAlign='center';c.fillText(name,w/2,392);c.fillStyle=accent;c.font='800 32px Arial';c.fillText(role,w/2,436);});}
+const execL=panel(-12.5,9,-15.5,8.4,10.5,personTex('JENSEN HUANG','NVIDIA CHIEF','#22d3ee'),.1);
+const execR=panel(12.5,9,-15.5,8.4,10.5,personTex('ALICE HUANG','MEGASPEED EXEC','#f43f5e'),.1);
+function linkBar(x1,y1,x2,y2,color){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+ const b=add(boxG(len,.32,.32),glow(...color), (x1+x2)/2,(y1+y2)/2,-15.2);b.rotation.z=Math.atan2(dy,dx);b.castShadow=false;return b;}
+const linkL=linkBar(-8.3,11.5,-3.5,10.5,[0.1,0.8,1.0]),linkR=linkBar(8.3,11.5,3.5,10.5,[1.2,0.25,0.35]);
+const qMark=panel(0,18.6,-15.5,3.6,3.6,tex(256,256,(c,w,h)=>{c.fillStyle='#1a0a12';c.fillRect(0,0,w,h);c.strokeStyle='#f43f5e';c.lineWidth=10;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#fff';c.font='900 170px Arial';c.textAlign='center';c.fillText('?',w/2,190);}),.12);
+const shield=panel(0,9,-12.8,9.5,11,tex(384,448,(c,w,h)=>{c.fillStyle='#06231a';c.fillRect(0,0,w,h);c.strokeStyle='#34d399';c.lineWidth=9;c.beginPath();c.moveTo(w/2,36);c.lineTo(w-52,86);c.lineTo(w-52,230);c.quadraticCurveTo(w-52,340,w/2,392);c.quadraticCurveTo(52,340,52,230);c.lineTo(52,86);c.closePath();c.stroke();
+ c.strokeStyle='#fff';c.lineWidth=26;c.lineCap='round';c.beginPath();c.moveTo(118,218);c.lineTo(172,276);c.lineTo(272,150);c.stroke();
+ c.fillStyle='#a7f3d0';c.font='900 36px Arial';c.textAlign='center';c.fillText('EXPORT CONTROLS',w/2,428);}),.1);
+const divider=add(boxG(.4,15,.4),glow(0.15,0.85,1.05),60,8,-19);divider.castShadow=false;
+const washL=panel(51.5,9.5,-23.5,13,15,tex(128,128,(c,w,h)=>{c.fillStyle='#0b2a4a';c.fillRect(0,0,w,h);}),.16);
+const washR=panel(68.5,9.5,-23.5,13,15,tex(128,128,(c,w,h)=>{c.fillStyle='#4a0b18';c.fillRect(0,0,w,h);}),.16);
+const miniCal=panel(51.5,13,-21.5,6.4,8,calTex,.12);
+const miniChip=panel(68.5,13,-21.5,7.4,7.4,chipTex,.14);
+const clasp=add(new THREE.SphereGeometry(1.15,18,14),glow(1.25,0.8,0.3),60,4.6,-17.9);clasp.castShadow=false;
+const loopCal=panel(90,16.5,-25,10.5,13.1,calTex,.12);
 const camera=new THREE.PerspectiveCamera(52,W/H,.05,600);
 // Flying rail (STYLE.md: 52° lens, never cuts, banks into turns): held centred beats,
 // fast whips between sets, gentle height drift so the camera always feels airborne.
-const KEYS=[[0,V(-60,8.5,17),V(-60,9.5,-18)],[3.6,V(-57.5,10.5,14),V(-60,9.5,-18)],[4.4,V(-30,8,14),V(-30,8.5,-18)],
-[8.6,V(-27,10.5,12),V(-30,8.5,-18)],[9.4,V(0,8.5,14),V(0,9,-18)],[19.8,V(2.5,10,12),V(0,9,-18)],[23.2,V(-2,10.5,13),V(0,9,-18)],
-[24.0,V(30,8,14),V(30,8,-18)],[27.4,V(27,10.5,12),V(30,8,-18)],[28.2,V(60,8,14),V(60,6.5,-18)],[37.6,V(63,10.5,12),V(60,6.5,-18)],
-[38.4,V(90,8.5,14),V(90,7.5,-18)],[total,V(90,12,18),V(90,7.5,-18)]];
+const KEYS=[[0,V(-60,9,20),V(-60,10,-18)],[1.8,V(-58,9.5,15),V(-60,10,-18)],[3.6,V(-56.5,10.5,13),V(-60,10,-18)],
+[4.6,V(-30,8,15),V(-30,8.5,-18)],[6.8,V(-28.5,9.5,10),V(-30,9,-18)],[8.8,V(-27,10.5,12.5),V(-30,8.5,-18)],
+[9.6,V(0,8.5,15),V(0,9,-18)],[12.2,V(1.5,9.5,6),V(0,9.2,-18)],[15.6,V(0,9.5,16),V(0,9.5,-17)],
+[19.8,V(-3,10.5,13),V(0,9,-16)],[21.6,V(3.5,9,9),V(0,9,-15)],[23.4,V(14,9,13),V(22,8.5,-18)],
+[24.4,V(30,8,15),V(30,8,-18)],[26.2,V(28,9,9.5),V(30,6.5,-17)],[27.8,V(44,9,13),V(52,7,-18)],
+[28.8,V(60,8,15),V(60,6.5,-18)],[31.0,V(60,6.5,7),V(60,5,-18)],[34.0,V(60,9.5,17),V(60,8,-19)],
+[37.6,V(64,10.5,13),V(60,7,-18)],[38.6,V(90,8.5,15),V(90,8,-18)],[40.6,V(88,10,12),V(90,9,-20)],
+[total,V(90,11,17),V(90,10,-21)]];
 const rig=makeRig(camera,KEYS,total,{fov:52,bankAmount:.08});
 const A={cal:V(-60,15,-18),summit:V(-30,14,-18),chip:V(0,15,-18),gate:V(30,14,-18),chairs:V(60,11,-18),basket:V(90,14,-18)};
 const O=makeOverlay(camera);await loadFonts();
 const captions=O.makeCaptions(WORDS,{keywords:CFG.keywords||[],y:1360,size:60});
-function overlay(t){O.clear();
- O.chip(A.cal,'TRUCE EXPIRES',{sub:'TRADE DEADLINE',dx:0,dy:-320,a0:0.25,a1:3.9,big:true},t); // calendar itself carries JANUARY 10
- O.chip(A.summit,'TRUMP - XI IN MIAMI',{sub:'FOURTH MEETING THIS YEAR',dx:0,dy:-300,a0:4.7,a1:8.8,big:true},t);
- O.chip(A.chip,'A CHIP SCANDAL',{sub:'SITTING AT THE TABLE',dx:0,dy:-300,a0:9.4,a1:11.4,big:true},t);
- O.chip(A.chip,'NVIDIA UNDER SCRUTINY',{sub:'SOURCE: REUTERS',dx:0,dy:-300,a0:12.2,a1:19.8,big:true},t);
- O.chip(A.chip,'NVIDIA: WE COMPLIED',{sub:'WITH EXPORT CONTROLS',dx:0,dy:-300,a0:20.8,a1:23.2,big:true},t);
- O.chip(A.gate,'CHIP ACCESS RESTRICTED',{sub:'BEIJING THREATENS RESPONSE',dx:0,dy:-300,a0:23.9,a1:27.4,big:true},t);
- O.chip(A.chairs,'NOT JUST A HANDSHAKE',{sub:'A TEST OF THE TRUCE',dx:0,dy:-300,a0:28.0,a1:32.5,big:true},t);
- O.chip(A.chairs,'TRUCE OR CHIP FIGHT?',{sub:'BOTH AT ONCE',dx:0,dy:-300,a0:33.0,a1:37.6,big:true},t);
- O.stamp('PRICES HANG ON IT',W/2,1120,38.7,total-0.25,t);
+function overlay(t){O.clear();const ED={variant:'editorial',big:true};
+ O.chip(V(-60,1.2,-18),'TRUCE EXPIRES',{...ED,sub:'TRADE DEADLINE',dx:0,dy:330,a0:0.2,a1:3.8},t);
+ O.chip(A.summit,'TRUMP - XI IN MIAMI',{...ED,sub:'FOURTH MEETING THIS YEAR',dx:0,dy:-300,a0:4.8,a1:8.8},t);
+ O.chip(A.chip,'A CHIP SCANDAL',{...ED,sub:'SITTING AT THE TABLE',dx:0,dy:-300,a0:9.5,a1:11.5},t);
+ O.chip(A.chip,'NVIDIA UNDER SCRUTINY',{...ED,sub:'SOURCE: REUTERS',dx:0,dy:-300,a0:12.1,a1:15.9},t);
+ O.chip(V(0,19,-16),'SUSPECTED TIES',{...ED,sub:'SOME US OFFICIALS',dx:0,dy:-240,a0:16.3,a1:19.7},t);
+ O.chip(A.chip,'NVIDIA: WE COMPLIED',{...ED,sub:'WITH EXPORT CONTROLS',dx:0,dy:-300,a0:20.5,a1:23.3},t);
+ O.chip(A.gate,'CHIP ACCESS RESTRICTED',{...ED,sub:'BEIJING THREATENS RESPONSE',dx:0,dy:-300,a0:24.2,a1:27.6},t);
+ O.chip(A.chairs,'NOT JUST A HANDSHAKE',{...ED,sub:'A TEST OF THE TRUCE',dx:0,dy:-300,a0:28.6,a1:31.4},t);
+ O.chip(A.chairs,'TRUCE OR CHIP FIGHT?',{...ED,sub:'BOTH AT ONCE',dx:0,dy:-300,a0:34.2,a1:37.6},t);
+ O.stamp('PRICES HANG ON IT',W/2,1120,38.8,total-0.25,t,undefined,-0.04,'editorial');
  captions(t);O.ovTex.needsUpdate=true;}
 function pose(t){
- calendar.rotation.y=Math.sin(t*.7)*.08; calendar.position.y=10.4+Math.sin(t*1.4)*.3;
- table.children.forEach(c=>{if(c.name.startsWith('flag'))c.rotation.y=Math.sin(t*2.2+(c.name==='flagL'?0:1.4))*.14;});
- chipG.rotation.y=Math.sin(t*.55)*.22; chipG.position.y=9.2+Math.sin(t*1.2)*.35;
- barrier.position.y=8-Math.sin(Math.min(1,Math.max(0,(t-23.6)/2))*Math.PI)*.4; lock.rotation.z=Math.sin(t*2)*.04;
- const close=smooth(seg(t,30.3,35)); chairL.position.x=lerp(-6,-3.4,close);chairR.position.x=lerp(6,3.4,close);bridge.scale.x=lerp(.2,5.8,close);
+ // hook: calendar pages flip 12 -> 11 -> reveal JANUARY 10, red pulse ring on 'expires'
+ calPages.forEach((pg,i)=>{const k=smooth(seg(t,0.35+i*0.95,1.15+i*0.95));pg.rotation.x=-2.75*k;pg.visible=k<0.98;});
+ const pulse=1+0.16*Math.sin(t*6)*seg(t,2.6,3.4)*(1-seg(t,3.9,4.4));pulseRing.scale.set(pulse,pulse,1);
+ pulseRing.material.color.setRGB(1.3,0.25,0.2);pulseRing.visible=t<4.5;
+ calendar.rotation.y=Math.sin(t*.7)*.05;
+ table.children.forEach(c=>{if(c.name.startsWith('flag'))c.rotation.y=Math.sin(t*2.2+(c.name==='flagL'?0:1.4))*.16;});
+ // chip beats: die -> circuit zoom (emissive surge) -> exec link diagram -> shield
+ chipG.rotation.y=lerp(Math.sin(t*.55)*.22,0,seg(t,11.8,12.6))*(1-seg(t,19.8,20.6))+Math.sin(t*.4)*.1*seg(t,19.8,20.6);
+ chipG.position.y=9.2+Math.sin(t*1.2)*.3;
+ chipBody.material.emissiveIntensity=.18+.3*seg(t,12.2,13.2)*(1-seg(t,15.2,16));
+ const linkK=smooth(seg(t,15.7,16.5))*(1-smooth(seg(t,19.6,20.3)));
+ execL.position.y=lerp(-4,9,linkK);execR.position.y=lerp(-4,9,linkK);qMark.position.y=lerp(26,18.6,linkK);
+ linkL.scale.x=linkR.scale.x=Math.max(.001,linkK);linkL.visible=linkR.visible=linkK>0.02;
+ execL.visible=execR.visible=qMark.visible=linkK>0.02;
+ const shieldK=smooth(seg(t,20.1,20.9))*(1-smooth(seg(t,23.0,23.7)));
+ shield.position.y=lerp(-4.5,9,shieldK);shield.visible=shieldK>0.02;
+ // gate: barrier drops + lock settles on 'restricted'
+ const drop=smooth(seg(t,24.3,25.3));barrier.position.y=lerp(10.5,8,drop);barrier.rotation.z=lerp(-.02,-.18,drop);
+ lock.position.y=lerp(6.5,3.4,drop);lock.rotation.z=Math.sin(t*2)*.04*(1-drop*.7);
+ // chairs: approach -> clasp close-up -> split truce/chip-fight
+ const close=smooth(seg(t,28.7,30.9));chairL.position.x=lerp(-6,-3.4,close);chairR.position.x=lerp(6,3.4,close);bridge.scale.x=lerp(.2,5.8,close);
+ const claspK=smooth(seg(t,30.6,31.3))*(1-smooth(seg(t,33.6,34.3)));
+ clasp.scale.setScalar(Math.max(.001,claspK*(1+.12*Math.sin(t*7))));clasp.visible=claspK>0.02;
+ const splitK=smooth(seg(t,34.0,34.9));
+ divider.scale.y=Math.max(.001,splitK);divider.visible=splitK>0.02;
+ washL.visible=washR.visible=splitK>0.02;washL.material.emissiveIntensity=washR.material.emissiveIntensity=.16*splitK;
+ miniCal.position.y=lerp(4,13,splitK);miniChip.position.y=lerp(4,13,splitK);
+ miniCal.visible=miniChip.visible=splitK>0.02;
+ miniChip.rotation.y=Math.sin(t*1.3)*.2;
+ // basket + loop echo: mini JANUARY 10 rises behind tags, echoing frame 1
  tags.forEach((tag,i)=>{tag.position.y=12.8+Math.sin(t*1.7+i*2)*.45;tag.rotation.z=Math.sin(t+i)*.08;});
- // lantern flicker: three sines per STYLE.md, phase-offset per set; bulbs breathe with them
+ const loopK=smooth(seg(t,40.5,41.5));loopCal.position.y=lerp(6,16.5,loopK);loopCal.visible=loopK>0.02;
  lanternLights.forEach((pl,i)=>{pl.intensity=70*(1+0.10*Math.sin(t*7.3+i*2.1)+0.07*Math.sin(t*13.7+i*4.7)+0.05*Math.sin(t*2.9+i));});
- const tw=1+0.08*Math.sin(t*9.1)+0.05*Math.sin(t*15.3); bulbMat.color.setRGB(1.25*tw,0.72*tw,0.24*tw);
  starPts.material.size=0.55*(1+0.18*Math.sin(t*2.4));
  scene.updateMatrixWorld(true);}
 function shoot(t,k=0,n=1){rig.shoot(t,k,n);}
-// Bloom tamed 0.18/0.35/1.1 after stills3 washout (flaw 8) — glows around lanterns, moon, chip, warning orbs only.
-const renderAt=makePost(O.ovTex,{bloomStrength:.18,bloomRadius:.35,bloomThreshold:1.1})(camera,{pose,shoot,overlay});
+// Bloom 0.14/0.3/1.25: lantern/moon/chip glow only, $ tags and text stay sharp (zero washout gate).
+const renderAt=makePost(O.ovTex,{bloomStrength:.14,bloomRadius:.3,bloomThreshold:1.25})(camera,{pose,shoot,overlay});
 window.renderAt=renderAt;window.total=total;export{renderAt};
