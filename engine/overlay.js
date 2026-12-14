@@ -20,8 +20,8 @@ export function makeOverlay(camera) {
     const out = 1 - smooth(seg(t, a1, a1 + 0.25));                         // exit: shrink + fade
     const lineK = easeOut(seg(t, a0, a0 + 0.16)) * (1 - easeInOut(seg(t, a1 + 0.05, a1 + 0.25)));
     const boxK = seg(t, a0 + 0.05, a0 + 0.3), subK = smooth(seg(t, a0 + 0.1, a0 + 0.24)), txtK = smooth(seg(t, a0 + 0.13, a0 + 0.28));
-    const fs = big ? 46 : 36; o.font = `800 ${fs}px IB`; const tw = o.measureText(text).width; o.font = '700 22px IB'; const sw = sub ? o.measureText(sub).width + 4 : 0;
-    const w = Math.max(tw, sw) + 56, h = (big ? 68 : 58) + (sub ? 28 : 0);
+    const fs = big ? 58 : 36; o.font = `800 ${fs}px IB`; const tw = o.measureText(text).width; o.font = `700 ${big ? 28 : 22}px IB`; const sw = sub ? o.measureText(sub).width + 4 : 0;
+    const w = Math.max(tw, sw) + 64, h = (big ? 84 : 58) + (sub ? (big ? 36 : 28) : 0);
     const cx = clamp(ax + dx, w / 2 + 36, W - w / 2 - 36), cy = clamp(ay + dy, 470, 1180); // safe-zone: chips stay above caption band
     const sc = (boxK > 0 ? 0.55 + 0.45 * backOut(boxK, 2.4) : 0) * (0.9 + 0.1 * out);
     const ex = cx, ey = cy + (cy > ay ? -h / 2 : h / 2) * sc;
@@ -38,9 +38,9 @@ export function makeOverlay(camera) {
       const bd = o.createLinearGradient(-w / 2, 0, w / 2, 0); bd.addColorStop(0, c1); bd.addColorStop(1, c2); o.lineWidth = 3.5; o.strokeStyle = bd; o.stroke();
       o.save(); rr(-w / 2, -h / 2, w, h, 12); o.clip(); o.fillStyle = bd; o.fillRect(-w / 2, -h / 2, 9, h); o.fillStyle = 'rgba(255,255,255,0.06)'; o.fillRect(-w / 2, -h / 2, w, h * 0.42); o.restore();
       o.textAlign = 'center'; o.textBaseline = 'middle';
-      if (sub) { o.globalAlpha = out * subK; o.font = '700 22px IB'; o.fillStyle = cSub; o.fillText(sub, 4, -h / 2 + 24 + (1 - subK) * 8); }
+      if (sub) { o.globalAlpha = out * subK; o.font = `700 ${big ? 28 : 22}px IB`; o.fillStyle = cSub; o.fillText(sub, 4, -h / 2 + (big ? 30 : 24) + (1 - subK) * 8); }
       o.globalAlpha = out * txtK; o.font = `800 ${fs}px IB`; const tg = o.createLinearGradient(0, -fs / 2, 0, fs / 2); tg.addColorStop(0, color === RED ? '#FF8A7A' : '#FFD84A'); tg.addColorStop(1, color === RED ? '#E8443A' : '#FF9F1F');
-      o.fillStyle = tg; o.fillText(text, 4, (sub ? 14 : 2) + (1 - txtK) * 10);
+      o.fillStyle = tg; o.fillText(text, 4, (sub ? (big ? 18 : 14) : 2) + (1 - txtK) * 10);
     }
     o.restore();
   }
