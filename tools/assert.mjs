@@ -5,7 +5,7 @@ for(const bad of ['Math.random','Date.now','props.js','buildShip','buildGlobe','
 const words=JSON.parse(fs.readFileSync('audio/words.json','utf8'));if(words.length!==111)errors.push('words '+words.length);
 if(words[0][0]>0.3)errors.push('onset');const tail=0.7;if(tail>0.8)errors.push('tail');
 const lock=JSON.parse(fs.readFileSync('FACT-LOCK.json','utf8'));
-for(const s of ['JAN 10','TRUCE EXPIRES','TRUMP - XI IN MIAMI','FOURTH MEETING THIS YEAR','NVIDIA UNDER SCRUTINY','SOURCE: REUTERS','NVIDIA: WE COMPLIED','CHIP ACCESS RESTRICTED','PRICES HANG ON IT'])if(!film.includes(s))errors.push('overlay missing '+s);
+for(const s of ['JANUARY','TRUCE EXPIRES','TRUMP - XI IN MIAMI','FOURTH MEETING THIS YEAR','NVIDIA UNDER SCRUTINY','SOURCE: REUTERS','NVIDIA: WE COMPLIED','CHIP ACCESS RESTRICTED','PRICES HANG ON IT'])if(!film.includes(s))errors.push('overlay missing '+s);
 const capY=film.match(/makeCaptions\(WORDS,[^)]*y:\s*(\d+)/);if(!capY||+capY[1]!==1360)errors.push('caption zone');
 if(!fs.readFileSync('engine/overlay.js','utf8').includes('rgba(4,5,14,0.74)'))errors.push('caption backing');
 const cues=JSON.parse(fs.readFileSync('cues.json','utf8'));if(cues.sfx.filter(e=>e.name==='whoosh').length>3)errors.push('whoosh');
