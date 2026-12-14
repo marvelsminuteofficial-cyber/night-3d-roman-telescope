@@ -1,8 +1,64 @@
-{"topic":"G20 Miami Trump-Xi truce under Nvidia scandal shadow","ranking":[{"topic":"G20 Trump-Xi + Nvidia scandal","heat":10,"evidence":"Reuters/CNN/CNA/Gulf News lead previews within hours 2026-12-14; summit starts today, truce expiry Jan 10, scandal complicates meeting"},{"topic":"Maryland AI cyberattack emergency","heat":7,"evidence":"Major US story, first state emergency, unemployment systems multi-state, but declared Dec 11, less fresh debate today"},{"topic":"NFL Chiefs/Mahomes + X sports trends","heat":9,"evidence":"X US top sports posts, but sports/stadium excluded after Heisman and lower debate consequence"}],"claims":[
-{"id":1,"claim":"Trade truce expires January 10","match":"JAN 10 / TRUCE EXPIRES","source":"Reuters 2026-12-13 https://www.reuters.com/world/china/what-expect-this-weeks-g20-summit-2026-12-13/"},
-{"id":2,"claim":"Trump and Xi meet fourth time this year in Miami/Doral G20","match":"TRUMP - XI IN MIAMI / FOURTH MEETING THIS YEAR","source":"Reuters; CNN 2026-12-13"},
-{"id":3,"claim":"Jensen Huang acknowledged affair with former Megaspeed executive Alice Huang","match":"narration verbatim","source":"Reuters"},
-{"id":4,"claim":"Some US officials suspect Alice Huang had Chinese intelligence ties (suspected, not proven)","match":"narration says suspect","source":"Reuters"},
-{"id":5,"claim":"Nvidia said it complied with US export controls","match":"NVIDIA: WE COMPLIED","source":"Reuters"},
-{"id":6,"claim":"US restricted remote access to powerful Nvidia AI chips; Beijing threatened countermeasures","match":"CHIP ACCESS RESTRICTED / BEIJING THREATENS RESPONSE","source":"Reuters"},
-{"id":7,"claim":"Human perspective: answer could decide prices next month (framed as could, not certainty)","match":"PRICES HANG ON IT","source":"editorial inference from tariff truce expiry"}]}
+{
+ "topic": "G20 Miami Trump-Xi truce under Nvidia scandal shadow",
+ "ranking": [
+  {
+   "topic": "G20 Trump-Xi + Nvidia scandal",
+   "heat": 10,
+   "evidence": "Reuters/CNN/CNA/Gulf News lead previews within hours 2026-12-14; summit starts today, truce expiry Jan 10, scandal complicates meeting"
+  },
+  {
+   "topic": "Maryland AI cyberattack emergency",
+   "heat": 7,
+   "evidence": "Major US story, first state emergency, unemployment systems multi-state, but declared Dec 11, less fresh debate today"
+  },
+  {
+   "topic": "NFL Chiefs/Mahomes + X sports trends",
+   "heat": 9,
+   "evidence": "X US top sports posts, but sports/stadium excluded after Heisman and lower debate consequence"
+  }
+ ],
+ "claims": [
+  {
+   "id": 1,
+   "claim": "Trade truce expires January 10",
+   "match": "Calendar JANUARY 10 + chip TRUCE EXPIRES",
+   "source": "Reuters 2026-12-13 https://www.reuters.com/world/china/what-expect-this-weeks-g20-summit-2026-12-13/"
+  },
+  {
+   "id": 2,
+   "claim": "Trump and Xi meet fourth time this year in Miami/Doral G20",
+   "match": "TRUMP - XI IN MIAMI / FOURTH MEETING THIS YEAR",
+   "source": "Reuters; CNN 2026-12-13"
+  },
+  {
+   "id": 3,
+   "claim": "Jensen Huang acknowledged affair with former Megaspeed executive Alice Huang",
+   "match": "narration verbatim",
+   "source": "Reuters"
+  },
+  {
+   "id": 4,
+   "claim": "Some US officials suspect Alice Huang had Chinese intelligence ties (suspected, not proven)",
+   "match": "narration says suspect",
+   "source": "Reuters"
+  },
+  {
+   "id": 5,
+   "claim": "Nvidia said it complied with US export controls",
+   "match": "NVIDIA: WE COMPLIED",
+   "source": "Reuters"
+  },
+  {
+   "id": 6,
+   "claim": "US restricted remote access to powerful Nvidia AI chips; Beijing threatened countermeasures",
+   "match": "CHIP ACCESS RESTRICTED / BEIJING THREATENS RESPONSE",
+   "source": "Reuters"
+  },
+  {
+   "id": 7,
+   "claim": "Human perspective: answer could decide prices next month (framed as could, not certainty)",
+   "match": "PRICES HANG ON IT",
+   "source": "editorial inference from tariff truce expiry"
+  }
+ ]
+}

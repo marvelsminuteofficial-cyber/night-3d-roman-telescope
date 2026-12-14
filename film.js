@@ -19,17 +19,17 @@ const skyTex=tex(1024,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.ad
  c.fillStyle='#0b8fb8';c.fillRect(0,h-92,w,92);c.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)c.fillRect((i*149)%w,h-84+(i*37)%76,26+(i%4)*12,3);});
 const sky=add(new THREE.PlaneGeometry(420,120),new THREE.MeshBasicMaterial({map:skyTex,fog:false}),15,38,-95); sky.castShadow=false; sky.receiveShadow=false;
 // textured plaza ground (paving grid) + lawn edges, so the foreground is never a flat green void
-const plazaTex=tex(512,512,(c,w,h)=>{c.fillStyle='#e8dcc0';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,125,85,.55)';c.lineWidth=5;
+const plazaTex=tex(512,512,(c,w,h)=>{c.fillStyle='#c9ae7d';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,125,85,.55)';c.lineWidth=5;
  for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*128,0);c.lineTo(i*128,h);c.stroke();c.beginPath();c.moveTo(0,i*128);c.lineTo(w,i*128);c.stroke();}
- c.fillStyle='rgba(190,160,110,.35)';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2)c.fillRect(i*128,j*128,128,128);});
+ c.fillStyle='rgba(140,105,60,.45)';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2)c.fillRect(i*128,j*128,128,128);});
 plazaTex.wrapS=plazaTex.wrapT=THREE.RepeatWrapping; plazaTex.repeat.set(16,7);
-const ground=add(new THREE.PlaneGeometry(380,170),new THREE.MeshStandardMaterial({map:plazaTex,roughness:.9}),15,0,-32); ground.rotation.x=-Math.PI/2; ground.castShadow=false;
+const ground=add(new THREE.PlaneGeometry(380,170),new THREE.MeshStandardMaterial({map:plazaTex,color:0xcbb489,roughness:.95}),15,0,-32); ground.rotation.x=-Math.PI/2; ground.castShadow=false;
 const lawn=add(boxG(380,0.14,26),mat(0x1fae62,0.95),15,0.07,-52); lawn.castShadow=false;
 // red summit carpet running through the foreground of every set, gold-edged
 const carpet=add(boxG(230,0.18,8),mat(0xb5172e,0.75),15,0.1,-1); carpet.castShadow=false;
 for(const dz of[-4.4,2.4]){const edge=add(boxG(230,0.2,0.55),mat(0xfacc15,0.4,0.5),15,0.11,dz);edge.castShadow=false;}
-scene.add(new THREE.HemisphereLight(new THREE.Color(0.9,0.98,1.15),new THREE.Color(0.35,0.6,0.42),1.35));
-const sun=new THREE.DirectionalLight(new THREE.Color(1.35,1.18,0.92),2.9); sun.position.set(-30,55,45); sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(new THREE.Color(0.9,0.98,1.15),new THREE.Color(0.35,0.6,0.42),1.05));
+const sun=new THREE.DirectionalLight(new THREE.Color(1.35,1.18,0.92),2.45); sun.position.set(-30,55,45); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:200}); scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(new THREE.Color(1.0,0.75,0.5),0.85); fill.position.set(60,28,60); scene.add(fill);
 const rim=new THREE.DirectionalLight(new THREE.Color(0.45,0.9,1.0),0.7); rim.position.set(0,40,-70); scene.add(rim);
@@ -45,16 +45,18 @@ for(let i=0;i<26;i++){const x=-92+i*8.6+(i%2)*3,z=i%2?-34-hash(i)*6:-44-hash(i)*
 // crowd dots flanking the carpet (instanced heads + bodies) — summit audience in every foreground
 {const N=150,heads=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,10,8),new THREE.MeshStandardMaterial({roughness:.8}),N),
  bodies=new THREE.InstancedMesh(rbox(.95,1.5,.6,.2),new THREE.MeshStandardMaterial({roughness:.8}),N),m=new THREE.Matrix4(),col=new THREE.Color();
- const skin=[0xf2c9a0,0xc98a5a,0x8a5a3a,0xffe0bd],cloth=[0x1d3557,0xe63946,0xfacc15,0xffffff,0x14b8a6,0x7c3aed];
- for(let i=0;i<N;i++){const setX=[-60,-30,0,30,60,90][i%6],x=setX-13+hash(i*13)*26,z=2.2+hash(i*17)*3.2,s=.9+hash(i*19)*.35;
+ const skin=[0xf2c9a0,0xc98a5a,0x8a5a3a,0xffe0bd],cloth=[0x14213d,0x7f1d2d,0x8a6d1f,0x334155,0x0f766e,0x4c1d95];
+ for(let i=0;i<N;i++){const setX=[-60,-30,0,30,60,90][i%6],x=setX-13+hash(i*13)*26,z=3.6+hash(i*17)*2.6,s=1.05+hash(i*19)*.4;
   m.makeScale(s,s,s);m.setPosition(x,1.55*s,z);bodies.setMatrixAt(i,m);bodies.setColorAt(i,col.setHex(cloth[i%6]));
   m.makeScale(s,s,s);m.setPosition(x,2.62*s,z);heads.setMatrixAt(i,m);heads.setColorAt(i,col.setHex(skin[i%4]));}
  heads.castShadow=bodies.castShadow=false;scene.add(heads,bodies);}
 // per-set stage platform + steps + gold pillars, so each hero sits on a summit stage
-for(const sx of[-60,-30,0,30,60,90]){add(rbox(26,1.1,17,.3),mat(0xf4ead2,.65),sx,.55,-18);
+for(const sx of[-60,-30,0,30,60,90]){add(rbox(26,1.1,17,.3),mat(0xd9c69c,.7),sx,.55,-18);
  add(boxG(18,.55,3.4),mat(0xe2d2ac,.7),sx,.28,-7.6); add(boxG(12,.55,2.4),mat(0xd6c294,.7),sx,.82,-8.6);
  for(const px of[-12.4,12.4]){add(new THREE.CylinderGeometry(.55,.7,15,12),mat(0xfacc15,.32,.65),sx+px,7.5,-24);
   add(new THREE.SphereGeometry(.95,14,10),mat(0xffe873,.25,.6),sx+px,15.4,-24);}}
+for(const sx of[-60,-30,0,30,60,90]){const run=add(boxG(5.4,.22,30),mat(0xa8122a,.8),sx,.12,-4);run.castShadow=false;
+ for(const ex of[-2.95,2.95]){const e=add(boxG(.45,.24,30),mat(0xfacc15,.4,.5),sx+ex,.13,-4);e.castShadow=false;}}
 function panel(x,y,z,w,h,texture){const m=add(rbox(w,h,.45,.18),new THREE.MeshStandardMaterial({map:texture,roughness:.55}),x,y,z);return m;}
 // SET 1 calendar hero
 const calTex=tex(512,640,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#e63946';c.fillRect(0,0,w,130);c.fillStyle='#fff';c.font='900 82px Arial';c.textAlign='center';c.fillText('JANUARY',w/2,92);c.fillStyle='#14213d';c.font='900 330px Arial';c.fillText('10',w/2,455);c.fillStyle='#fca311';c.fillRect(55,520,w-110,42);});
@@ -84,8 +86,17 @@ const shackle=add(new THREE.TorusGeometry(1.7,.32,10,24,Math.PI),mat(0x475569,.3
 // SET 5 two chairs move closer (test)
 const chairs=new THREE.Group();chairs.position.set(60,1.1,-18);scene.add(chairs);
 add(new THREE.CylinderGeometry(10.5,10.5,.5,40),mat(0xffffff,.55),0,.25,0,chairs);
-const chairL=add(rbox(5,8.5,1.1,.3),mat(0x1d6fe0,.5),-6,5,0,chairs),chairR=add(rbox(5,8.5,1.1,.3),mat(0xe63946,.5),6,5,0,chairs);
-const bridge=add(boxG(1,.8,2.4),mat(0xfacc15,.35,.5),0,5.6,0,chairs);
+function makeChair(color,x){const g=new THREE.Group();g.position.set(x,.5,0);chairs.add(g);
+ add(rbox(4.6,6.8,.9,.35),mat(color,.5),0,5.6,-1.9,g); // tall backrest
+ add(rbox(4.9,.7,1.1,.25),mat(0xfacc15,.3,.6),0,9.1,-1.9,g); // gold top rail
+ add(rbox(3.7,5.2,.35,.25),mat(0xffffff,.6),0,5.4,-1.35,g); // back cushion
+ add(rbox(4.6,.75,4.2,.25),mat(color,.5),0,2.35,.1,g); // seat
+ add(rbox(4.0,.45,3.6,.2),mat(0xfacc15,.45,.35),0,2.9,.1,g); // gold seat cushion
+ for(const lx of[-1.9,1.9])for(const lz of[-1.6,1.7])add(new THREE.CylinderGeometry(.22,.28,2.1,10),mat(0x475569,.35,.7),lx,1.05,lz,g); // legs
+ for(const ax of[-2.55,2.55]){add(rbox(.55,.5,3.6,.2),mat(0xfacc15,.3,.6),ax,4.1,.1,g);add(boxG(.45,1.6,.45),mat(0x475569,.35,.7),ax,3.1,1.6,g);} // armrests
+ return g;}
+const chairL=makeChair(0x1d6fe0,-6),chairR=makeChair(0xe63946,6);
+const bridge=add(boxG(1,.7,2.2),mat(0xfacc15,.35,.5),0,3.4,.1,chairs);
 // SET 6 price tags / family basket
 const basket=new THREE.Group();basket.position.set(90,1.1,-18);scene.add(basket);
 add(rbox(15,8,6.5,.4),mat(0xff8c42,.6),0,4,0,basket);add(rbox(15.6,1,7,.3),mat(0xb5172e,.55),0,8.3,0,basket);
@@ -104,7 +115,7 @@ const A={cal:V(-60,15,-18),summit:V(-30,14,-18),chip:V(0,15,-18),gate:V(30,14,-1
 const O=makeOverlay(camera);await loadFonts();
 const captions=O.makeCaptions(WORDS,{keywords:CFG.keywords||[],y:1360,size:60});
 function overlay(t){O.clear();
- O.numeral(V(-60,0.5,-18),'JAN 10','TRUCE EXPIRES',0.25,3.9,t,0,-70); // below calendar, clear of header
+ O.chip(A.cal,'TRUCE EXPIRES',{sub:'TRADE DEADLINE',dx:0,dy:-320,a0:0.25,a1:3.9,big:true},t); // calendar itself carries JANUARY 10
  O.chip(A.summit,'TRUMP - XI IN MIAMI',{sub:'FOURTH MEETING THIS YEAR',dx:0,dy:-300,a0:4.7,a1:8.8,big:true},t);
  O.chip(A.chip,'A CHIP SCANDAL',{sub:'SITTING AT THE TABLE',dx:0,dy:-300,a0:9.4,a1:11.4,big:true},t);
  O.chip(A.chip,'NVIDIA UNDER SCRUTINY',{sub:'SOURCE: REUTERS',dx:0,dy:-300,a0:12.2,a1:19.8,big:true},t);
