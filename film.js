@@ -1,202 +1,85 @@
-// Twin supermassive black holes — 100% custom world, no template props, fully custom world.
-// Fast-paced: hook frame already close on black hole A, camera keys every 2-3.5 s.
-import { THREE, V, D2R, scene, halo, pts } from './engine/core.js';
+// G20 truce — original Miami summit world, countdown/reveal structure. No likenesses/logos.
+import { THREE, V, scene, halo, mat, add, boxG, rbox, cv, texOf } from './engine/core.js';
 import { W, H, clamp, lerp, seg, smooth, easeOut, easeInOut, hash } from './engine/lib.js';
 import { makeOverlay, loadFonts } from './engine/overlay.js';
 import { makeRig } from './engine/camera.js';
 import { makePost } from './engine/post.js';
-
-const WORDS = await (await fetch('./audio/words.json')).json();
-const CFG = await (await fetch('./config.json')).json();
-export const total = WORDS[WORDS.length - 1][1] + 2.5; // ~38.96 s
-
-scene.fog = new THREE.FogExp2(0x05030f, 0.0045);
-
-// ---------- starfield + nebula wash (custom) ----------
-function starShell(n, rMin, rMax, size, seed) {
-  const p = pts(n, size, true), pos = p.geometry.attributes.position, col = p.geometry.attributes.color;
-  for (let i = 0; i < n; i++) {
-    const u = hash(i * 3 + seed) * 2 - 1, a = hash(i * 3 + 1 + seed) * 6.283, r = rMin + hash(i * 3 + 2 + seed) * (rMax - rMin);
-    const s = Math.sqrt(1 - u * u);
-    pos.setXYZ(i, Math.cos(a) * s * r, u * r * 0.72, Math.sin(a) * s * r - 60);
-    const warm = hash(i * 7 + seed), b = 0.35 + hash(i * 5 + seed) * 0.95;
-    col.setXYZ(i, b, b * (0.82 + warm * 0.18), b * (1.05 - warm * 0.35));
-  }
-  scene.add(p); return p;
-}
-const starsFar = starShell(5200, 190, 320, 1.15, 11);
-const starsNear = starShell(900, 70, 150, 0.8, 47);
-for (let i = 0; i < 16; i++) {
-  const c = [[0.34, 0.16, 0.62], [0.12, 0.3, 0.66], [0.62, 0.24, 0.4], [0.1, 0.44, 0.5]][i % 4];
-  halo(c[0]*.45, c[1]*.45, c[2]*.45, 55 + hash(i * 3) * 80, scene,
-    V((hash(i * 3 + 1) - 0.5) * 260, (hash(i * 3 + 2) - 0.5) * 190, -190 - hash(i) * 70));
-}
-
-// ---------- one black hole: event horizon, photon ring, accretion disk, jets ----------
-function spiralPts(n, rIn, rOut, arms, colors, size, seed, flat = 0.055) {
-  const p = pts(n, size, true), pos = p.geometry.attributes.position, col = p.geometry.attributes.color;
-  for (let i = 0; i < n; i++) {
-    const k = Math.pow(hash(i * 3 + seed), 0.72), r = rIn + k * (rOut - rIn);
-    const a = (i % arms) / arms * 6.283 + r * 0.34 + (hash(i * 3 + 1 + seed) - 0.5) * (0.55 - k * 0.3);
-    pos.setXYZ(i, Math.cos(a) * r, (hash(i * 3 + 2 + seed) - 0.5) * r * flat * 2, Math.sin(a) * r);
-    const c = colors[Math.min(colors.length - 1, Math.floor(k * colors.length))], b = (1.0 - k * 0.6) * (0.55 + hash(i * 7 + seed) * 0.45);
-    col.setXYZ(i, c[0] * b, c[1] * b, c[2] * b);
-  }
-  return p;
-}
-function makeBlackHole(scale, diskColors, jetColor, seed) {
-  const g = new THREE.Group();
-  const horizon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 40, 28),
-    new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  g.add(horizon);
-  const photon = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.16, 12, 90),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.35, 0.9, 0.38), fog: false }));
-  photon.rotation.x = Math.PI / 2 - 0.32; g.add(photon);
-  const photon2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.07, 10, 90),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 0.6, 0.45), fog: false, transparent: true, opacity: 0.8 }));
-  photon2.rotation.x = Math.PI / 2 + 0.55; g.add(photon2);
-  const disk = new THREE.Group(); disk.rotation.x = 0.32; g.add(disk);
-  const diskPts = spiralPts(6500, 3.5, 11.5, 3, diskColors, 0.34, seed);
-  disk.add(diskPts);
-  const diskRing = new THREE.Mesh(new THREE.TorusGeometry(6.4, 1.5, 10, 80),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 0.62, 0.24), transparent: true, opacity: 0.07,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  diskRing.rotation.x = Math.PI / 2; diskRing.scale.z = 0.16; disk.add(diskRing);
-  const jets = new THREE.Group(); jets.rotation.z = 0.32; g.add(jets);
-  for (const dir of [1, -1]) {
-    const jet = new THREE.Mesh(new THREE.ConeGeometry(1.15, 30, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: jetColor, transparent: true, opacity: 0.11,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    jet.position.y = dir * 16.5; if (dir < 0) jet.rotation.x = Math.PI; jets.add(jet);
-    const core = new THREE.Mesh(new THREE.ConeGeometry(0.38, 30, 14, 1, true),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.9, 1.2), transparent: true, opacity: 0.2,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    core.position.y = dir * 16.5; if (dir < 0) core.rotation.x = Math.PI; jets.add(core);
-  }
-  halo(0.55, 0.34, 0.16, 13, g, V(0, 0, 0));
-  g.scale.setScalar(scale);
-  scene.add(g);
-  return { g, disk, diskPts, jets, photon, photon2 };
-}
-const bhA = makeBlackHole(1.12, [[1.05, 0.72, 0.34], [0.9, 0.48, 0.2], [0.58, 0.28, 0.3], [0.3, 0.24, 0.55]], new THREE.Color(0.2, 0.45, 0.9), 101);
-const bhB = makeBlackHole(0.96, [[0.95, 0.65, 0.42], [0.82, 0.42, 0.3], [0.52, 0.28, 0.45], [0.28, 0.28, 0.6]], new THREE.Color(0.48, 0.3, 0.95), 307);
-
-// host-galaxy star streams swirling around each hole + tidal bridge between them
-function galaxyStream(seed, colors) {
-  const p = spiralPts(4200, 9, 34, 2, colors, 0.42, seed, 0.16);
-  p.rotation.x = 0.5; scene.add(p); return p;
-}
-const galA = galaxyStream(503, [[0.62, 0.48, 0.32], [0.5, 0.4, 0.45], [0.32, 0.36, 0.6]]);
-const galB = galaxyStream(701, [[0.58, 0.46, 0.42], [0.48, 0.36, 0.52], [0.3, 0.34, 0.62]]);
-const bridge = pts(2600, 0.36, true); scene.add(bridge);
-const bridgeSeed = [];
-for (let i = 0; i < 2600; i++) bridgeSeed.push([hash(i * 3 + 9), (hash(i * 3 + 10) - 0.5), (hash(i * 3 + 11) - 0.5), hash(i * 7 + 9)]);
-
-// gravitational-wave ripple rings from the pair's centre
-const gwRings = [];
-for (let i = 0; i < 7; i++) {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 8, 110),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.85, 1.05), transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  ring.rotation.x = Math.PI / 2 - 0.42; scene.add(ring); gwRings.push(ring);
-}
-
-// ---------- lights ----------
-const key = new THREE.DirectionalLight(new THREE.Color(1.0, 0.82, 0.6), 2.4); scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(new THREE.Color(0.35, 0.75, 1.2), 1.5); scene.add(rim, rim.target);
-scene.add(new THREE.HemisphereLight(new THREE.Color(0.4, 0.36, 0.85), new THREE.Color(0.08, 0.04, 0.14), 0.7));
-const glowA = new THREE.PointLight(0xff9a3c, 900, 130, 2); scene.add(glowA);
-const glowB = new THREE.PointLight(0xb478ff, 800, 130, 2); scene.add(glowB);
-
-// ---------- fast camera rail (keys every 2-3.5 s) ----------
-const camera = new THREE.PerspectiveCamera(52, W / H, 0.05, 1400);
-const A0 = V(-15, 1, -42), B0 = V(15, 4, -48), MID = V(0, 2.5, -45);
-const KEYS = [
-  [0.0, V(-7.5, 4.5, -24), A0],                       // HOOK: already close on hole A
-  [2.6, V(6, 7, -26), B0],                            // whip across to twin B
-  [5.2, V(0, 10, -2), MID],                           // pull back: both monsters, 570 numeral
-  [8.2, V(-20, -3, -26), A0],                         // dive under A's disk
-  [11.4, V(16, 13, -14), MID],                        // orbit wide, 10M+ numeral
-  [14.2, V(-4, -9, -8), V(2, 4, -44)],                // low reveal under the pair
-  [17.1, V(23, 2, -30), B0],                          // close on B, 2B numeral
-  [20.1, V(-26, 16, -8), MID],                        // galaxy streams wide
-  [23.1, V(24, -10, -12), MID],                       // opposite orbit, circling kings
-  [26.0, V(0, 6, -16), MID],                          // merger preview, GW rings ignite
-  [29.0, V(-9, 1, -28), MID],                         // dive toward centre
-  [31.9, V(12, 14, -4), MID],                         // pull back ringing space
-  [35.1, V(0, 8, 6), MID],                            // ending wide, stamp
-  [total, V(0, 10, 13), MID],
-];
-const rig = makeRig(camera, KEYS, total, { bankAmount: 0.08 });
-
-// ---------- overlay ----------
-const A = {};
-const O = makeOverlay(camera);
-await loadFonts();
-const captions = O.makeCaptions(WORDS, { keywords: CFG.keywords || [], y: 1360, size: 60 }) // centre-lower safe zone, backing in overlay;
-function overlay(t) {
-  O.clear();
-  O.chip(A.a, 'MG B2016+112', { sub: 'TWIN BLACK HOLES FOUND', dx: 150, dy: -210, a0: 0.8, a1: 4.6 }, t);
-  O.numeral(A.mid, Math.round(570 * easeInOut(seg(t, 7.0, 8.1))) + '', 'LIGHT-YEARS APART', 7.0, 10.9, t, 0, 300);
-  O.numeral(A.a, Math.round(10 * easeInOut(seg(t, 13.35, 14.05))) + 'M' + (t > 14.05 ? '+' : ''), 'SUNS EACH', 13.35, 14.85, t, 320, -320);
-  O.chip(A.mid, 'CHANDRA X-RAY', { sub: 'CONFIRMED THE PAIR', dx: 0, dy: -360, a0: 14.95, a1: 16.8 }, t);
-  O.numeral(A.b, Math.round(2 * easeInOut(seg(t, 16.95, 17.6))) + 'B', 'YEARS OLD UNIVERSE', 16.95, 19.6, t, -60, 300);
-  O.chip(A.mid, 'TWO GALAXIES CRASHED', { sub: 'THE KINGS NOW CIRCLE', dx: 0, dy: -330, a0: 21.5, a1: 24.9 }, t);
-  O.chip(A.mid, 'GRAVITATIONAL WAVES', { sub: 'SPACE WILL RING', dx: 0, dy: -360, a0: 27.0, a1: 30.8 }, t);
-  O.stamp('A COSMIC CRASH', W / 2, 1120, 35.4, total - 0.3, t); // above caption safe zone
-  captions(t);
-  O.ovTex.needsUpdate = true;
-}
-
-// ---------- pose: pure function of t ----------
-function pose(t) {
-  const orbit = 0.16 + t * 0.021;                       // slow circling, visibly closing in
-  const sep = lerp(30, 21, smooth(seg(t, 0, total)));   // falling toward each other
-  const cx = 0, cy = 2.5, cz = -45;
-  const ax = cx - Math.cos(orbit) * sep / 2, az = cz + Math.sin(orbit) * sep * 0.32;
-  const bx = cx + Math.cos(orbit) * sep / 2, bz = cz - Math.sin(orbit) * sep * 0.32;
-  bhA.g.position.set(ax, cy - 1.2 + Math.sin(t * 0.5) * 0.5, az);
-  bhB.g.position.set(bx, cy + 1.6 + Math.cos(t * 0.44) * 0.5, bz);
-  bhA.disk.rotation.z = t * 0.32; bhB.disk.rotation.z = -t * 0.28;
-  bhA.jets.rotation.y = t * 0.14; bhB.jets.rotation.y = -t * 0.12;
-  const pulse = 1 + Math.sin(t * 2.6) * 0.035;
-  bhA.photon.scale.setScalar(pulse); bhB.photon.scale.setScalar(2 - pulse);
-  galA.position.copy(bhA.g.position); galA.rotation.z = t * 0.04;
-  galB.position.copy(bhB.g.position); galB.rotation.z = -t * 0.035;
-  // tidal bridge of stars stretched between the twins
-  const bp = bridge.geometry.attributes.position, bc = bridge.geometry.attributes.color;
-  for (let i = 0; i < bridgeSeed.length; i++) {
-    const [k, oy, oz, tw] = bridgeSeed[i];
-    const sag = Math.sin(k * Math.PI) * 3.2;
-    bp.setXYZ(i,
-      lerp(ax, bx, k) + oy * (2 + sag),
-      lerp(bhA.g.position.y, bhB.g.position.y, k) + oy * 5 - sag * 0.4 + Math.sin(t * 1.4 + tw * 9) * 0.35,
-      lerp(az, bz, k) + oz * (2 + sag));
-    const b = 0.35 + tw * 0.75;
-    bc.setXYZ(i, b, b * 0.82, b * 1.05);
-  }
-  bp.needsUpdate = true; bc.needsUpdate = true;
-  // gravitational-wave rings: faint early, strong from the merger line (25.7 s)
-  const gwPower = 0.12 + 0.88 * smooth(seg(t, 25.4, 28.1));
-  for (let i = 0; i < gwRings.length; i++) {
-    const ph = (t * 0.16 + i / gwRings.length) % 1;
-    const ring = gwRings[i];
-    ring.position.set(cx, cy, cz);
-    ring.scale.setScalar(4 + ph * 52);
-    ring.material.opacity = (1 - ph) * 0.22 * gwPower;
-  }
-  starsFar.rotation.y = t * 0.0022; starsNear.rotation.y = -t * 0.0035;
-  glowA.position.copy(bhA.g.position); glowB.position.copy(bhB.g.position);
-  scene.updateMatrixWorld(true);
-  A.a = bhA.g.position.clone(); A.b = bhB.g.position.clone();
-  A.mid = V(cx, cy, cz);
-}
-function shoot(t, k = 0, n = 1) { rig.shoot(t, k, n); }
-function lights() {
-  const focus = camera.position.clone().add(V(0, 0, -20));
-  key.position.copy(focus).add(V(-24, 36, 26)); key.target.position.copy(focus);
-  rim.position.copy(focus).add(V(30, 14, -30)); rim.target.position.copy(focus);
-}
-const renderAt = makePost(O.ovTex, { bloomStrength: 0.16, bloomRadius: 0.4, bloomThreshold: 1.15 })(camera, { pose, shoot, lights, overlay });
-window.renderAt = renderAt; window.total = total;
-export { renderAt };
+const WORDS=await (await fetch('./audio/words.json')).json();
+const CFG=await (await fetch('./config.json')).json();
+export const total=WORDS[WORDS.length-1][1]+0.7;
+scene.background=new THREE.Color(0x19b8d6); scene.fog=new THREE.Fog(0xbdf3ff,80,240);
+halo(1.25,1.05,0.5,46,scene,V(-55,42,-100));
+const ground=add(new THREE.PlaneGeometry(340,150),mat(0x22b573,0.95),15,0,-35); ground.rotation.x=-Math.PI/2; ground.castShadow=false;
+const sand=add(boxG(340,0.12,18),mat(0xffe3a3,0.9),15,0.06,18); sand.castShadow=false;
+scene.add(new THREE.HemisphereLight(new THREE.Color(0.85,0.95,1.1),new THREE.Color(0.3,0.65,0.4),1.25));
+const sun=new THREE.DirectionalLight(new THREE.Color(1.3,1.15,0.9),2.7); sun.position.set(-30,55,45); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,far:180}); scene.add(sun,sun.target);
+// palms sparse backdrop
+for(let i=0;i<10;i++){const x=-78+i*20,z=-42-hash(i)*10;const tr=add(new THREE.CylinderGeometry(.28,.45,11,8),mat(0x8a5a33,.8),x,5.5,z);tr.rotation.z=.12;
+ for(let j=0;j<6;j++){const leaf=add(boxG(5.2,.16,.7),mat(0x0da65a,.7),x+Math.cos(j)*2.2,11.2,z+Math.sin(j)*2.2);leaf.rotation.y=-j;leaf.rotation.z=.35;}}
+function tex(w,h,fn){return texOf(cv(w,h,fn));}
+function panel(x,y,z,w,h,texture){const m=add(rbox(w,h,.45,.18),new THREE.MeshStandardMaterial({map:texture,roughness:.55}),x,y,z);return m;}
+// SET 1 calendar hero
+const calTex=tex(512,640,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#e63946';c.fillRect(0,0,w,130);c.fillStyle='#fff';c.font='900 82px Arial';c.textAlign='center';c.fillText('JANUARY',w/2,92);c.fillStyle='#14213d';c.font='900 330px Arial';c.fillText('10',w/2,455);c.fillStyle='#fca311';c.fillRect(55,520,w-110,42);});
+const calendar=panel(-60,9,-18,15,18.75,calTex);
+// SET 2 summit table + two flags (abstract stripes/stars, red/gold)
+const table=new THREE.Group();table.position.set(-30,0,-18);scene.add(table);
+add(rbox(18,1,6,.25),mat(0xffffff,.45),0,4.2,0,table); add(boxG(16,4,.5),mat(0x14213d,.6),0,2,2.6,table);
+const flagTexUS=tex(256,160,(c,w,h)=>{for(let i=0;i<7;i++){c.fillStyle=i%2?'#fff':'#d62828';c.fillRect(0,i*h/7,w,h/7);}c.fillStyle='#1d3557';c.fillRect(0,0,105,80);c.fillStyle='#fff';for(let r=0;r<4;r++)for(let q=0;q<5;q++){c.beginPath();c.arc(12+q*20,12+r*18,4,0,7);c.fill();}});
+const flagTexCN=tex(256,160,(c,w,h)=>{c.fillStyle='#de2910';c.fillRect(0,0,w,h);c.fillStyle='#ffde00';c.font='900 72px Arial';c.fillText('★',22,82);c.font='900 34px Arial';c.fillText('★ ★',105,55);c.fillText('★ ★',105,105);});
+for(const [x,t] of [[-6,flagTexUS],[6,flagTexCN]]){add(new THREE.CylinderGeometry(.14,.14,13,8),mat(0xd9d9d9,.35,.6),x,8.5,-2.4,table);
+ const f=add(new THREE.PlaneGeometry(7.5,4.7),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.7}),x+(x<0?3.8:-3.8),12.2,-2.4,table);f.name=x<0?'flagL':'flagR';}
+for(const x of [-5,5]){add(rbox(3.4,4.6,.7,.2),mat(x<0?0x1d3557:0xb5172e,.55),x,2.3,4.2,table);}
+// SET 3 giant AI chip hero
+const chipG=new THREE.Group();chipG.position.set(0,8,-18);scene.add(chipG);
+const chipTex=tex(512,512,(c,w,h)=>{c.fillStyle='#111827';c.fillRect(0,0,w,h);c.strokeStyle='#22d3ee';c.lineWidth=10;for(let i=0;i<7;i++){c.beginPath();c.moveTo(70+i*62,50);c.lineTo(70+i*62,462);c.stroke();c.beginPath();c.moveTo(50,70+i*62);c.lineTo(462,70+i*62);c.stroke();}c.fillStyle='#facc15';c.fillRect(150,150,212,212);c.fillStyle='#111827';c.font='900 118px Arial';c.textAlign='center';c.fillText('AI',256,300);});
+const chipBody=new THREE.Mesh(rbox(14,14,1,.5),new THREE.MeshStandardMaterial({map:chipTex,roughness:.4,emissive:0x083344,emissiveIntensity:.5}));chipG.add(chipBody);
+for(let i=0;i<8;i++){const p=-6.1+i*1.75;for(const [x,y] of [[p,8],[p,-8],[-8,p],[8,p]])add(boxG(x===p?.55:2.2,y===p?.55:2.2,.5),mat(0xfacc15,.3,.7),x,y,0,chipG);}
+halo(.25,.85,1,26,chipG,V(0,0,2));
+// SET 4 blocked gate / restrictions
+const gate=new THREE.Group();gate.position.set(30,0,-18);scene.add(gate);
+for(const x of [-7,7])add(rbox(1.4,15,1.4,.2),mat(0x334155,.5),x,7.5,0,gate);
+const barrier=add(rbox(15,1.5,.7,.2),mat(0xe63946,.45),0,8,0,gate);barrier.rotation.z=-.18;
+for(let i=0;i<5;i++){const s=add(boxG(1.5,1.6,.8),mat(0xffffff,.5),-5.6+i*2.8,8+(i-2)*-.5,.05,gate);s.rotation.z=-.18;}
+const lock=add(rbox(4.6,5.4,.8,.4),mat(0xfacc15,.35,.5),0,3.4,1,gate);
+const shackle=add(new THREE.TorusGeometry(1.7,.32,10,24,Math.PI),mat(0x475569,.35,.7),0,6.1,1,gate);
+// SET 5 two chairs move closer (test)
+const chairs=new THREE.Group();chairs.position.set(60,0,-18);scene.add(chairs);
+add(new THREE.CylinderGeometry(9,9,.5,40),mat(0xffffff,.55),0,.25,0,chairs);
+const chairL=add(rbox(4,6.5,1,.3),mat(0x1d6fe0,.5),-6,4,0,chairs),chairR=add(rbox(4,6.5,1,.3),mat(0xe63946,.5),6,4,0,chairs);
+const bridge=add(boxG(1,.7,2.2),mat(0xfacc15,.35,.5),0,4.6,0,chairs);
+// SET 6 price tags / family basket
+const basket=new THREE.Group();basket.position.set(90,0,-18);scene.add(basket);
+add(rbox(13,7,6,.4),mat(0xff8c42,.6),0,3.5,0,basket);
+for(let i=0;i<5;i++)add(boxG(.35,6.5,.2),mat(0xffffff,.5),-5+i*2.5,3.5,3.1,basket);
+const tags=[];
+for(let i=0;i<3;i++){const tt=tex(256,160,(c,w,h)=>{c.fillStyle=i?'#ffffff':'#facc15';c.fillRect(0,0,w,h);c.fillStyle='#14213d';c.font='900 92px Arial';c.textAlign='center';c.fillText('$',w/2,112);});
+ const tag=panel(84+i*6,11.5,-15,5,3.1,tt);tags.push(tag);}
+const camera=new THREE.PerspectiveCamera(55,W/H,.05,600);
+const KEYS=[[0,V(-52,11,8),V(-60,9,-18)],[4.5,V(-38,10,10),V(-30,7,-18)],[9.2,V(-22,12,9),V(-30,8,-18)],[12,V(-8,11,10),V(0,8,-18)],[20.5,V(8,10,11),V(0,8,-18)],[23.6,V(22,10,10),V(30,7,-18)],[27.7,V(38,11,9),V(30,7,-18)],[30.3,V(52,10,10),V(60,5,-18)],[35,V(68,11,10),V(60,5,-18)],[38.4,V(82,10,10),V(90,6,-18)],[total,V(90,12,16),V(90,6,-18)]];
+const rig=makeRig(camera,KEYS,total,{fov:55,bankAmount:.04});
+const A={cal:V(-60,15,-18),summit:V(-30,14,-18),chip:V(0,15,-18),gate:V(30,14,-18),chairs:V(60,11,-18),basket:V(90,14,-18)};
+const O=makeOverlay(camera);await loadFonts();
+const captions=O.makeCaptions(WORDS,{keywords:CFG.keywords||[],y:1360,size:60});
+function overlay(t){O.clear();
+ O.numeral(A.cal,'JAN 10','TRUCE EXPIRES',0.25,4.2,t,0,-330);
+ O.chip(A.summit,'TRUMP - XI IN MIAMI',{sub:'FOURTH MEETING THIS YEAR',dx:0,dy:-340,a0:4.7,a1:8.8,big:true},t);
+ O.chip(A.chip,'A CHIP SCANDAL',{sub:'SITTING AT THE TABLE',dx:0,dy:-340,a0:9.4,a1:11.4,big:true},t);
+ O.chip(A.chip,'NVIDIA UNDER SCRUTINY',{sub:'SOURCE: REUTERS',dx:0,dy:-340,a0:12.2,a1:19.8,big:true},t);
+ O.chip(A.chip,'NVIDIA: WE COMPLIED',{sub:'WITH EXPORT CONTROLS',dx:0,dy:-340,a0:20.8,a1:23.2,big:true},t);
+ O.chip(A.gate,'CHIP ACCESS RESTRICTED',{sub:'BEIJING THREATENS RESPONSE',dx:0,dy:-340,a0:23.9,a1:27.4,big:true},t);
+ O.chip(A.chairs,'NOT JUST A HANDSHAKE',{sub:'A TEST OF THE TRUCE',dx:0,dy:-340,a0:28.0,a1:32.5,big:true},t);
+ O.chip(A.chairs,'TRUCE OR CHIP FIGHT?',{sub:'BOTH AT ONCE',dx:0,dy:-340,a0:33.0,a1:37.6,big:true},t);
+ O.stamp('PRICES HANG ON IT',W/2,1120,38.7,total-0.25,t);
+ captions(t);O.ovTex.needsUpdate=true;}
+function pose(t){
+ calendar.rotation.y=Math.sin(t*.7)*.08; calendar.position.y=9+Math.sin(t*1.4)*.35;
+ table.children.forEach(c=>{if(c.name.startsWith('flag'))c.rotation.y=Math.sin(t*2.2+(c.name==='flagL'?0:1.4))*.14;});
+ chipG.rotation.y=Math.sin(t*.55)*.22; chipG.position.y=8+Math.sin(t*1.2)*.4;
+ barrier.position.y=8-Math.sin(Math.min(1,Math.max(0,(t-23.6)/2))*Math.PI)*.4; lock.rotation.z=Math.sin(t*2)*.04;
+ const close=smooth(seg(t,30.3,35)); chairL.position.x=lerp(-6,-3.4,close);chairR.position.x=lerp(6,3.4,close);bridge.scale.x=lerp(.2,5.8,close);
+ tags.forEach((tag,i)=>{tag.position.y=11.5+Math.sin(t*1.7+i*2)*.45;tag.rotation.z=Math.sin(t+i)*.08;});
+ scene.updateMatrixWorld(true);}
+function shoot(t,k=0,n=1){rig.shoot(t,k,n);}
+const renderAt=makePost(O.ovTex,{bloomStrength:.08,bloomRadius:.35,bloomThreshold:1.25})(camera,{pose,shoot,overlay});
+window.renderAt=renderAt;window.total=total;export{renderAt};
